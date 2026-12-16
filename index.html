@@ -20,16 +20,17 @@ html{background:var(--bg);-webkit-text-size-adjust:100%}
 body{font:400 19px/1.5 'Rubik',system-ui,sans-serif;color:var(--ink);min-height:100dvh}
 button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;padding:0;border-radius:0}
 button,select{cursor:pointer}
-main{max-width:560px;margin:auto;padding:calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bottom) + 130px)}
+main{max-width:560px;margin:auto;padding:calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bottom) + 60px)}
 h1{font-size:30px;font-weight:600;line-height:1.2}
 h2{font-size:22px;font-weight:600;line-height:1.3}
 h2 small{font-size:16px;font-weight:400;color:var(--soft)}
-.pad{background:var(--p);border-radius:22px;padding:18px 20px;margin-top:16px}
-#big textarea{display:block;width:100%;min-height:150px;resize:none;outline:0;font-size:23px;line-height:1.5}
+.pad{background:var(--p);border-radius:22px;padding:14px 20px;margin-top:12px}
+#big{background:#fff;border:2px solid var(--d)}
+#big textarea{display:block;width:100%;min-height:72px;resize:none;outline:0;font-size:23px;line-height:1.5}
 textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
-#save{display:block;margin-inline-start:auto;min-height:44px;font-weight:600;padding:0 4px;visibility:hidden}
-#big.on #save{visibility:visible}
-section{margin-top:30px}
+#save{display:none;margin-inline-start:auto;min-height:44px;font-weight:600;padding:0 4px}
+#big.on #save{display:block}
+.pad h2+ul{margin-top:2px}.end{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:12px}
 ul{list-style:none;padding:0}
 .it{display:flex;align-items:flex-start;gap:4px}
 .ck{flex:none;width:44px;height:44px;margin-inline-start:-9px;display:grid;place-items:center}
@@ -53,10 +54,7 @@ ul{list-style:none;padding:0}
 .day{cursor:text}
 .tip{color:var(--soft);font-size:17px;margin-top:6px}
 .lnk{min-height:44px;color:var(--soft);font-size:17px;text-decoration:underline;text-underline-offset:4px}
-nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:6px 20px calc(env(safe-area-inset-bottom) + 8px);display:flex;justify-content:center;gap:10px;z-index:2}
-nav button{min-width:92px;min-height:48px;border-radius:24px;color:var(--soft)}
-nav button[aria-current]{background:var(--p);color:var(--ink);font-weight:600}
-#msg{position:fixed;inset:auto 20px calc(env(safe-area-inset-bottom) + 76px);max-width:520px;margin:auto;background:#fff;border:2px solid var(--d);border-radius:18px;padding:8px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;z-index:3;font-size:17px}
+#msg{position:fixed;inset:auto 20px calc(env(safe-area-inset-bottom) + 16px);max-width:520px;margin:auto;background:#fff;border:2px solid var(--d);border-radius:18px;padding:8px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;z-index:3;font-size:17px}
 #msg button{min-height:44px;font-weight:600;flex:none}
 #web ol{padding-inline-start:24px;margin-top:10px}#web li{margin-top:8px}.cp{font-weight:600;width:100%;min-height:56px}
 [hidden]{display:none!important}
@@ -75,7 +73,7 @@ textarea:focus-visible,.w:focus-visible{outline:0}
  <div id="view"></div>
 </main>
 <div id="msg" role="status" hidden></div>
-<nav aria-label="דפים"><button data-t="today">היום</button><button data-t="days">ימים</button><button data-t="any">כללי</button></nav>
+
 <script>
 /* הופך משפט חופשי בעברית ליום, שעה ומקום. בלי רשת ובלי AI: הכול נשאר בטלפון */
 const pad=n=>String(n).padStart(2,'0');
@@ -159,7 +157,7 @@ const put=()=>{S.at=Date.now();const t=JSON.stringify(S);let a=false;try{localSt
  let b=false;try{if(DB){DB.transaction('s','readwrite',{durability:'strict'}).objectStore('s').put(t,K);b=true}}catch(e){}
  bad=!a&&!b};
 const WEB=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches;
-let tab='today',past=false,E=null,W=null,msgT,pop=null; // E: שורה בעריכה. W: יום או רשימה שכותבים בהם עכשיו
+let past=false,E=null,W=null,msgT,pop=null; // E: שורה בעריכה. W: יום או רשימה שכותבים בהם עכשיו
 const now=()=>new Date(),T=()=>keyOf(now());let shown=T();
 // סדר קבוע: לפי שעה, ומה שבלי שעה לפי סדר הכתיבה. סימון לא מזיז כלום
 const order=(a,b)=>(a.time?0:1)-(b.time?0:1)||(a.time||'').localeCompare(b.time||'')||a.n-b.n;
@@ -184,17 +182,20 @@ function editor(i){
 const writer=w=>W===w?`<li class="ed"><input class="w" id="wtext" placeholder="לכתוב כאן" aria-label="לכתוב כאן" enterkeyhint="done" autocomplete="off"></li>`:'';
 const ul=(L,f,w)=>L.length||W===w&&w?`<ul>${L.map(f).join('')}${w?writer(w):''}</ul>`:'';
 const pad_=(w,c,head,L,f)=>`<section class="pad day c${c}" data-w="${w}"><h2>${head}</h2>${ul(L,f,w)}</section>`;
+// עמוד אחד, תמיד באותו סדר: היום, מחר, משימות, לזכור ולחפש, ואז הימים הבאים שיש בהם משהו
 function view(){
- const t=T();
- if(tab==='today'){const L=on(t),M=on(addDays(t,1)),P=waiting(),n=list('task').filter(i=>!i.done.x).length;
-  return `<section class="c${wday(t)}"><h2>היום</h2>${ul(L,i=>row(i,t))||'<p class="none">עוד לא כתבת כלום להיום.</p>'}</section>${P.length?`<section class="c${wday(t)}"><h2>מחכה מימים קודמים</h2>${ul(P,i=>row(i,i.day))}</section>`:''}${M.length?`<section class="c${(wday(t)+1)%7}"><h2>מחר</h2>${ul(M,i=>row(i,addDays(t,1)))}</section>`:''}${n?`<section><button class="lnk" data-t="any">${n===1?'ועוד דבר אחד בלי תאריך':'ועוד '+n+' דברים בלי תאריך'}</button></section>`:''}`}
- if(tab==='days'){const ks=[...Array(14).keys()].map(n=>addDays(t,n)),far=[...new Set(S.items.filter(i=>i.day>ks[13]).map(i=>i.day))].sort(),old=past?[...new Set(S.items.filter(i=>i.day&&i.day<t).map(i=>i.day))].sort():[];
-  return `<h1>הימים</h1><p class="tip">נוגעים ביום כדי לכתוב בו.</p>${S.items.some(i=>i.day&&i.day<t)?`<button class="lnk" data-a="past">${past?'להסתיר ימים שעברו':'ימים שעברו'}</button>`:''}${[...old,...ks,...far].map(k=>pad_(k,wday(k),`${nice(k)} <small>${k===t||k===addDays(t,1)?(wday(k)===6?'שבת':DAYS[wday(k)])+' ':''}${num(k)}</small>`,on(k),i=>row(i,k))).join('')}`}
- const any=S.items.some(i=>!i.rep&&!i.day&&i.done.x);
- return `<h1>בלי תאריך</h1><p class="tip">נוגעים בפתק כדי לכתוב בו.</p>${pad_('task',1,'משימות',list('task'),i=>row(i,'x'))}${pad_('mem',2,'לזכור ולחפש',list('mem'),i=>row(i,'x'))}${any?'<button class="lnk" style="margin-top:14px" data-a="sweep">למחוק את מה שסימנתי</button>':''}`}
+ const t=T(),m=addDays(t,1),P=waiting(),head=k=>`${nice(k)} <small>${k===t||k===m?(wday(k)===6?'שבת':DAYS[wday(k)])+' ':''}${num(k)}</small>`;
+ const day=(k,L)=>pad_(k,wday(k),head(k),L,i=>row(i,k));
+ const soon=[2,3,4,5,6,7].map(n=>addDays(t,n)).filter(k=>on(k).some(i=>i.rep?.length<7));
+ const next=[...new Set([...soon,...S.items.filter(i=>!i.rep&&i.day>m).map(i=>i.day)])].sort();
+ const old=past?[...new Set(S.items.filter(i=>!i.rep&&i.day&&i.day<t).map(i=>i.day))].sort().reverse():[];
+ return day(t,on(t))+(P.length?`<section class="pad c${wday(t)}"><h2>מחכה מימים קודמים</h2>${ul(P,i=>row(i,i.day))}</section>`:'')+day(m,on(m))
+  +pad_('task',1,'משימות',list('task'),i=>row(i,'x'))+pad_('mem',2,'לזכור ולחפש',list('mem'),i=>row(i,'x'))
+  +next.map(k=>day(k,on(k).filter(i=>i.rep?.length!==7))).join('')
+  +`<div class="end">${S.items.some(i=>!i.rep&&!i.day&&i.done.x)?'<button class="lnk" data-a="sweep">למחוק משימות שסימנתי</button>':''}${S.items.some(i=>!i.rep&&i.day&&i.day<t)?`<button class="lnk" data-a="past">${past?'להסתיר ימים שעברו':'ימים שעברו'}</button>`:''}</div>`+old.map(k=>day(k,on(k).filter(i=>!i.rep))).join('')}
 function draw(){
- shown=T();const c='c'+wday(shown);document.body.className=c;$('#date').textContent=long(shown).replace('יום שבת','שבת');$('#home').hidden=WEB||tab!=='today';$('#web').hidden=!WEB;$('nav').hidden=WEB;$('#found').hidden=!S.items.length&&!S.draft;if(WEB){$('#view').innerHTML=S.items.length?view():'';$('#view').inert=true;return}$('#view').innerHTML=view();
- document.querySelectorAll('nav button').forEach(b=>b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ shown=T();const c='c'+wday(shown);document.body.className=c;$('#date').textContent=long(shown).replace('יום שבת','שבת');$('#home').hidden=WEB;$('#web').hidden=!WEB;$('#found').hidden=!S.items.length&&!S.draft;if(WEB){$('#view').innerHTML=S.items.length?view():'';$('#view').inert=true;return}$('#view').innerHTML=view();
+
  const f=$('#wtext')||$('#etext');if(f&&f!==document.activeElement){f.focus();f.setSelectionRange(f.value.length,f.value.length)}}
 function say(m,act,label){clearTimeout(msgT);$('#msg').hidden=false;$('#msg').innerHTML=`<span>${esc(m)}</span>${act?`<button>${label}</button>`:''}`;if(act)$('#msg button').onclick=()=>{$('#msg').hidden=true;act()};msgT=setTimeout(()=>$('#msg').hidden=true,act?7000:4000)}
 const where=i=>i.rep?repText(i.rep):i.day?nice(i.day)+(i.day>addDays(T(),1)?' '+num(i.day):''):i.place==='mem'?'לזכור ולחפש':'משימות';
@@ -204,7 +205,7 @@ function add(raw,base){
   S.n=(S.n||0)+1;const i={id:'i'+S.n,n:S.n,text:p.text,place:p.place,day:p.day,time:p.time,end:p.end,rep:p.rep,from:T(),done:{}};S.items.push(i);return i});
  if(!made.length)return;put();if(bad){say('הטלפון לא שומר את מה שכותבים כאן.');return}const i=made[0];
  say(made.length>1?'נשמרו '+made.length+' דברים':'נשמר: '+where(i)+(i.time?', '+i.time:''),made.length>1?null:()=>open_(i),'לתקן');}
-function open_(i){tab=i.day||i.rep?(on(T()).includes(i)?'today':'days'):'any';const k=i.rep?[0,1,2,3,4,5,6].map(n=>addDays(T(),n)).find(k=>on(k).includes(i)):i.day||'x';W=null;E={id:i.id,k};draw();$('#etext')?.scrollIntoView({block:'center'})}
+function open_(i){const k=i.rep?[0,1,2,3,4,5,6].map(n=>addDays(T(),n)).find(k=>on(k).includes(i)):i.day||'x';W=null;E={id:i.id,k};draw();$('#etext')?.scrollIntoView({block:'center'})}
 function close_(){ // שומר מה שפתוח לעריכה או לכתיבה
  if(E){const i=S.items.find(x=>x.id===E.id);if(i&&$('#etext')){const was=E.k,d=i.done[was];i.text=$('#etext').value.trim()||i.text;const t=$('#etime').value;if(t!==(i.time||'')){i.time=t||null;i.end=null}
   const s=$('#eday');if(s){const v=/^\d/.test(s.value)||!i.time?s.value:T(),dated=/^\d/.test(v),k=dated?v:'x';i.day=dated?v:null;i.place=dated?'day':v;if(k!==was){i.done={};if(d)i.done[k]=d}}put()}E=null}
@@ -220,7 +221,7 @@ const ACT={ck(b){const i=S.items.find(x=>x.id===b.dataset.i),k=b.dataset.k;if(i.
 document.addEventListener('click',e=>{
  const b=e.target.closest('button'),box=e.target.closest('.ed');
  if(e.target.closest('#msg,#big')){if(e.target.closest('#big')&&(E||W)){close_();draw()}return}
- if(b?.dataset.t){hush();close_();tab=b.dataset.t;draw();scrollTo(0,0);return}
+
  if(box&&!b)return;
  const d=b?.dataset;if(d?.a){if(d.a!=='rm')close_();ACT[d.a](b);return}
  const w=e.target.closest('[data-w]')?.dataset.w,had=E||W;close_();if(w&&!had)W=w;if(w||had)draw()});
