@@ -58,6 +58,7 @@ nav button{min-width:92px;min-height:48px;border-radius:24px;color:var(--soft)}
 nav button[aria-current]{background:var(--p);color:var(--ink);font-weight:600}
 #msg{position:fixed;inset:auto 20px calc(env(safe-area-inset-bottom) + 76px);max-width:520px;margin:auto;background:#fff;border:2px solid var(--d);border-radius:18px;padding:8px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;z-index:3;font-size:17px}
 #msg button{min-height:44px;font-weight:600;flex:none}
+#web ol{padding-inline-start:24px;margin-top:10px}#web li{margin-top:8px}.cp{font-weight:600;width:100%;min-height:56px}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--d);outline-offset:2px;border-radius:8px}
 textarea:focus-visible,.w:focus-visible{outline:0}
@@ -70,6 +71,7 @@ textarea:focus-visible,.w:focus-visible{outline:0}
   <form id="big" class="pad"><textarea id="note" aria-label="מה לזכור?" placeholder="מה לזכור?" enterkeyhint="done" autocomplete="off"></textarea><button id="save">לשמור</button></form>
   <p class="tip">בינתיים הפתק רק זוכר. תזכורות עוד לא נשלחות.</p>
  </div>
+ <div id="web" hidden><h1>רגע לפני שכותבים</h1><section class="pad"><p>הפתק שומר רק כשפותחים אותו מהאייקון שלו.</p><ol><li>פותחים את הדף הזה ב-Safari.</li><li>לוחצים על שיתוף, ואז "הוספה למסך הבית".</li><li>נכנסים מהאייקון "הפתק שלי" וכותבים שם.</li></ol></section><section id="found" hidden><h2>מצאתי כאן דברים שכבר כתבת</h2><p class="tip">מעתיקים אותם, פותחים את האייקון, מדביקים בפתק הגדול ושומרים.</p><button class="pad cp" data-a="copy">להעתיק הכול</button></section></div>
  <div id="view"></div>
 </main>
 <div id="msg" role="status" hidden></div>
@@ -151,7 +153,12 @@ const PARSE=(()=>{
 const $=s=>document.querySelector(s),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const K='petek-1';let S={items:[],draft:''};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
-const put=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){say('לא הצלחתי לשמור בטלפון הזה')}};
+let bad=false,DB=null; // bad: הטלפון לא שומר. DB: עותק שני, למקרה שהראשון נמחק
+const open2=new Promise(ok=>{try{const q=indexedDB.open('petek',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>ok(DB=q.result);q.onerror=()=>ok(null)}catch(e){ok(null)}});
+const put=()=>{S.at=Date.now();const t=JSON.stringify(S);let a=false;try{localStorage.setItem(K,t);a=localStorage.getItem(K)===t}catch(e){}
+ let b=false;try{if(DB){DB.transaction('s','readwrite',{durability:'strict'}).objectStore('s').put(t,K);b=true}}catch(e){}
+ bad=!a&&!b};
+const WEB=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches;
 let tab='today',past=false,E=null,W=null,msgT,pop=null; // E: שורה בעריכה. W: יום או רשימה שכותבים בהם עכשיו
 const now=()=>new Date(),T=()=>keyOf(now());let shown=T();
 // סדר קבוע: לפי שעה, ומה שבלי שעה לפי סדר הכתיבה. סימון לא מזיז כלום
@@ -186,7 +193,7 @@ function view(){
  const any=S.items.some(i=>!i.rep&&!i.day&&i.done.x);
  return `<h1>בלי תאריך</h1><p class="tip">נוגעים בפתק כדי לכתוב בו.</p>${pad_('task',1,'משימות',list('task'),i=>row(i,'x'))}${pad_('mem',2,'לזכור ולחפש',list('mem'),i=>row(i,'x'))}${any?'<button class="lnk" style="margin-top:14px" data-a="sweep">למחוק את מה שסימנתי</button>':''}`}
 function draw(){
- shown=T();const c='c'+wday(shown);document.body.className=c;$('#date').textContent=long(shown).replace('יום שבת','שבת');$('#home').hidden=tab!=='today';$('#view').innerHTML=view();
+ shown=T();const c='c'+wday(shown);document.body.className=c;$('#date').textContent=long(shown).replace('יום שבת','שבת');$('#home').hidden=WEB||tab!=='today';$('#web').hidden=!WEB;$('nav').hidden=WEB;$('#found').hidden=!S.items.length&&!S.draft;if(WEB){$('#view').innerHTML=S.items.length?view():'';$('#view').inert=true;return}$('#view').innerHTML=view();
  document.querySelectorAll('nav button').forEach(b=>b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  const f=$('#wtext')||$('#etext');if(f&&f!==document.activeElement){f.focus();f.setSelectionRange(f.value.length,f.value.length)}}
 function say(m,act,label){clearTimeout(msgT);$('#msg').hidden=false;$('#msg').innerHTML=`<span>${esc(m)}</span>${act?`<button>${label}</button>`:''}`;if(act)$('#msg button').onclick=()=>{$('#msg').hidden=true;act()};msgT=setTimeout(()=>$('#msg').hidden=true,act?7000:4000)}
@@ -195,7 +202,7 @@ function add(raw,base){
  const made=raw.split('\n').map(s=>s.replace(/^[\s\-•*]+/,'').trim()).filter(Boolean).map(s=>{
   const p=base==='task'||base==='mem'?PARSE(s,now()):PARSE(s,now(),base);if((base==='task'||base==='mem')&&!p.day&&!p.rep)p.place=base;
   S.n=(S.n||0)+1;const i={id:'i'+S.n,n:S.n,text:p.text,place:p.place,day:p.day,time:p.time,end:p.end,rep:p.rep,from:T(),done:{}};S.items.push(i);return i});
- if(!made.length)return;put();const i=made[0];
+ if(!made.length)return;put();if(bad){say('הטלפון לא שומר את מה שכותבים כאן.');return}const i=made[0];
  say(made.length>1?'נשמרו '+made.length+' דברים':'נשמר: '+where(i)+(i.time?', '+i.time:''),made.length>1?null:()=>open_(i),'לתקן');}
 function open_(i){tab=i.day||i.rep?(on(T()).includes(i)?'today':'days'):'any';const k=i.rep?[0,1,2,3,4,5,6].map(n=>addDays(T(),n)).find(k=>on(k).includes(i)):i.day||'x';W=null;E={id:i.id,k};draw();$('#etext')?.scrollIntoView({block:'center'})}
 function close_(){ // שומר מה שפתוח לעריכה או לכתיבה
@@ -204,8 +211,12 @@ function close_(){ // שומר מה שפתוח לעריכה או לכתיבה
  if(W){const v=$('#wtext')?.value.trim(),b=W;W=null;if(v)add(v,b)}}
 function remove(L){const was=JSON.stringify(S.items);S.items=S.items.filter(i=>!L.includes(i));put();draw();say('נמחק',()=>{S.items=JSON.parse(was);put();draw()},'להחזיר')}
 const hush=()=>{clearTimeout(msgT);$('#msg').hidden=true};
+const MARK='petek:';
+function bring(t){try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.trim().slice(MARK.length)),c=>c.charCodeAt(0)))),have=new Set(S.items.map(i=>i.src));let n=0;
+ for(const i of o.items){const src=i.src||i.id+'@'+i.text;if(have.has(src))continue;S.n=(S.n||0)+1;S.items.push({...i,id:'i'+S.n,n:S.n,src});n++}
+ N.value=S.draft=o.draft||'';fit();put();say(bad?'הטלפון לא שומר את מה שכותבים כאן.':n===1?'עבר דבר אחד':'עברו '+n+' דברים')}catch(e){say('ההעתקה לא עברה שלמה. כדאי לנסות שוב.')}}
 const ACT={ck(b){const i=S.items.find(x=>x.id===b.dataset.i),k=b.dataset.k;if(i.done[k])delete i.done[k];else{i.done[k]=T();pop=i.id+k}put();draw();pop=null;document.querySelector(`[data-a=ck][data-i="${i.id}"][data-k="${k}"]`)?.focus({preventScroll:true})},
- ed(b){hush();E={id:b.dataset.i,k:b.dataset.k};draw()},ok(){close_();draw()},rm(){const i=S.items.find(x=>x.id===E.id);E=null;remove([i])},past(){past=!past;draw()},sweep(){remove(S.items.filter(i=>!i.rep&&!i.day&&i.done.x))}};
+ ed(b){hush();E={id:b.dataset.i,k:b.dataset.k};draw()},ok(){close_();draw()},rm(){const i=S.items.find(x=>x.id===E.id);E=null;remove([i])},past(){past=!past;draw()},async copy(){const t=MARK+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(S))));try{await navigator.clipboard.writeText(t);say('הועתק. עכשיו פותחים את האייקון ומדביקים.')}catch(e){prompt('להעתיק את הכול:',t)}},sweep(){remove(S.items.filter(i=>!i.rep&&!i.day&&i.done.x))}};
 document.addEventListener('click',e=>{
  const b=e.target.closest('button'),box=e.target.closest('.ed');
  if(e.target.closest('#msg,#big')){if(e.target.closest('#big')&&(E||W)){close_();draw()}return}
@@ -217,11 +228,12 @@ document.addEventListener('keydown',e=>{if(e.isComposing||e.key!=='Enter')return
 // הפתק הגדול
 const N=$('#note'),fit=()=>{N.style.height='auto';N.style.height=N.scrollHeight+'px';$('#big').classList.toggle('on',!!N.value.trim())};
 N.value=S.draft||'';N.oninput=()=>{S.draft=N.value;put();fit()};
-const keep=()=>{if(!N.value.trim())return;const v=N.value;N.value=S.draft='';fit();add(v);draw()};
+const keep=()=>{if(!N.value.trim())return;const v=N.value;if(v.trim().startsWith(MARK)){bring(v);draw();return}N.value=S.draft='';fit();add(v);draw()};
 $('#big').onsubmit=e=>{e.preventDefault();keep()};N.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();keep()}};
 $('#big').onclick=e=>{if(e.target.id!=='save')N.focus()};
-const fresh=()=>{if(shown!==T()&&!E&&!W)draw()};setInterval(fresh,20000);document.addEventListener('visibilitychange',()=>{if(document.hidden){if(E||W){close_();draw()}}else fresh()});
+const fresh=()=>{if(shown!==T()&&!E&&!W)draw()};setInterval(fresh,20000);addEventListener('pagehide',()=>{if(E||W)close_()});document.addEventListener('visibilitychange',()=>{if(document.hidden){if(E||W){close_();draw()}}else fresh()});
 draw();fit();
+open2.then(db=>{if(!db)return;const q=db.transaction('s').objectStore('s').get(K);q.onsuccess=()=>{const o=q.result&&JSON.parse(q.result);if(o&&(o.at||0)>(S.at||0)){S=Object.assign({items:[],draft:''},o);if(!N.value)N.value=S.draft||'';try{localStorage.setItem(K,q.result)}catch(e){}if(!E&&!W)draw();fit()}else if(S.at)put()}});
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 navigator.storage?.persist?.();
 </script>
