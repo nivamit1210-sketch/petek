@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>הפתק שלי</title>
-<meta name="theme-color" content="#fffaf8">
+<meta name="theme-color" content="#fcfaf8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="הפתק שלי">
 <link rel="manifest" href="manifest.webmanifest">
@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600&display=swap">
 <style>
-/* לכל יום בשבוע צבע קבוע משלו, כדי שהעין תזכור אותו */
-:root{--bg:#fffaf8;--ink:#4b3145;--soft:#7c6075;--line:#4b31451f}
-.c0{--p:#ffdccd;--d:#f2a68a}.c1{--p:#ffd8e4;--d:#ee94b2}.c2{--p:#e9defb;--d:#b79be6}.c3{--p:#d5f2df;--d:#7fcb9c}.c4{--p:#fff0c4;--d:#e9c25c}.c5{--p:#ffe2c0;--d:#f0b06a}.c6{--p:#f6dcf3;--d:#d996d0}
+/* שני גוונים בלבד, ולכל אחד תפקיד: ירקרק לימים, ורדרד למשימות */
+:root{--bg:#fcfaf8;--ink:#4d4346;--soft:#756a6d;--line:#4d43461c;--p:#f1f4ee;--d:#a3b69c}
+.todo{--p:#f8f0ee;--d:#d0aba6}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
 body{font:400 19px/1.5 'Rubik',system-ui,sans-serif;color:var(--ink);min-height:100dvh}
@@ -25,7 +25,9 @@ h1{font-size:30px;font-weight:600;line-height:1.2}
 h2{font-size:22px;font-weight:600;line-height:1.3}
 h2 small{font-size:16px;font-weight:400;color:var(--soft)}
 .pad{background:var(--p);border-radius:22px;padding:14px 20px;margin-top:12px}
-#big{background:#fff;border:2px solid var(--d)}
+#big{background:#fff;border:1.5px solid #d9d0cb}
+.day+.day{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.todo{margin-top:26px}
 #big textarea{display:block;width:100%;min-height:72px;resize:none;outline:0;font-size:23px;line-height:1.5}
 textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
 #save{display:none;margin-inline-start:auto;min-height:44px;font-weight:600;padding:0 4px}
@@ -40,7 +42,7 @@ ul{list-style:none;padding:0}
 .tx{flex:1;min-width:0;text-align:start;padding:8px 0;min-height:44px;overflow-wrap:anywhere}
 .tx b{font-weight:600;margin-left:8px;display:inline-block}
 .tx small{font-size:15px;color:var(--soft)}
-.done .tx span{color:var(--soft);text-decoration:line-through;text-decoration-color:var(--d);text-decoration-thickness:2px}
+.done .tx span{color:var(--soft);text-decoration:line-through;text-decoration-color:var(--d);text-decoration-thickness:1.5px}
 .pop .ck i{animation:pop .45s}.pop .ck svg{animation:draw .35s .05s both}
 @keyframes pop{40%{transform:scale(1.35);box-shadow:0 0 0 9px color-mix(in srgb,var(--d) 28%,transparent)}}
 @keyframes draw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
@@ -157,7 +159,7 @@ const put=()=>{S.at=Date.now();const t=JSON.stringify(S);let a=false;try{localSt
  let b=false;try{if(DB){DB.transaction('s','readwrite',{durability:'strict'}).objectStore('s').put(t,K);b=true}}catch(e){}
  bad=!a&&!b};
 const WEB=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches;
-let past=false,E=null,W=null,msgT,pop=null; // E: שורה בעריכה. W: יום או רשימה שכותבים בהם עכשיו
+let past=false,more=false,E=null,W=null,msgT,pop=null; // E: שורה בעריכה. W: יום או רשימה שכותבים בהם עכשיו
 const now=()=>new Date(),T=()=>keyOf(now());let shown=T();
 // סדר קבוע: לפי שעה, ומה שבלי שעה לפי סדר הכתיבה. סימון לא מזיז כלום
 const order=(a,b)=>(a.time?0:1)-(b.time?0:1)||(a.time||'').localeCompare(b.time||'')||a.n-b.n;
@@ -181,20 +183,20 @@ function editor(i){
  return `<li class="ed"><input class="w" id="etext" value="${esc(i.text)}" aria-label="הטקסט" enterkeyhint="done" autocomplete="off"><div>${i.rep?`<span>${repText(i.rep)}</span>`:`<select id="eday" aria-label="לאן שייך">${ks.map(k=>o(k,nice(k)+' '+num(k))).join('')}${o('task','משימות')}${o('mem','לזכור ולחפש')}</select>`}<input type="time" id="etime" value="${i.time||''}" aria-label="שעה"></div><div><button data-a="rm">למחוק</button><button class="ok" data-a="ok">סיימתי</button></div></li>`}
 const writer=w=>W===w?`<li class="ed"><input class="w" id="wtext" placeholder="לכתוב כאן" aria-label="לכתוב כאן" enterkeyhint="done" autocomplete="off"></li>`:'';
 const ul=(L,f,w)=>L.length||W===w&&w?`<ul>${L.map(f).join('')}${w?writer(w):''}</ul>`:'';
-const pad_=(w,c,head,L,f)=>`<section class="pad day c${c}" data-w="${w}"><h2>${head}</h2>${ul(L,f,w)}</section>`;
-// עמוד אחד, תמיד באותו סדר: היום, מחר, משימות, לזכור ולחפש, ואז הימים הבאים שיש בהם משהו
+const part=(w,head,L,f)=>`<div class="day" data-w="${w}"><h2>${head}</h2>${ul(L,f,w)}</div>`;
+// עמוד אחד ושני אזורים שלא מתערבבים: הימים, ומתחתם המשימות. הימים הרחוקים מקופלים לשורה אחת
 function view(){
  const t=T(),m=addDays(t,1),P=waiting(),head=k=>`${nice(k)} <small>${k===t||k===m?(wday(k)===6?'שבת':DAYS[wday(k)])+' ':''}${num(k)}</small>`;
- const day=(k,L)=>pad_(k,wday(k),head(k),L,i=>row(i,k));
+ const day=(k,L)=>part(k,head(k),L,i=>row(i,k));
  const soon=[2,3,4,5,6,7].map(n=>addDays(t,n)).filter(k=>on(k).some(i=>i.rep?.length<7));
  const next=[...new Set([...soon,...S.items.filter(i=>!i.rep&&i.day>m).map(i=>i.day)])].sort();
  const old=past?[...new Set(S.items.filter(i=>!i.rep&&i.day&&i.day<t).map(i=>i.day))].sort().reverse():[];
- return day(t,on(t))+(P.length?`<section class="pad c${wday(t)}"><h2>מחכה מימים קודמים</h2>${ul(P,i=>row(i,i.day))}</section>`:'')+day(m,on(m))
-  +pad_('task',1,'משימות',list('task'),i=>row(i,'x'))+pad_('mem',2,'לזכור ולחפש',list('mem'),i=>row(i,'x'))
-  +next.map(k=>day(k,on(k).filter(i=>i.rep?.length!==7))).join('')
-  +`<div class="end">${S.items.some(i=>!i.rep&&!i.day&&i.done.x)?'<button class="lnk" data-a="sweep">למחוק משימות שסימנתי</button>':''}${S.items.some(i=>!i.rep&&i.day&&i.day<t)?`<button class="lnk" data-a="past">${past?'להסתיר ימים שעברו':'ימים שעברו'}</button>`:''}</div>`+old.map(k=>day(k,on(k).filter(i=>!i.rep))).join('')}
+ const names=next.slice(0,3).map(k=>k<=addDays(t,6)?DAYS[wday(k)]:num(k)).join(', ')+(next.length>3?' ועוד':'');
+ return `<section class="pad">${day(t,on(t))}${P.length?`<div class="day"><h2>מחכה מימים קודמים</h2>${ul(P,i=>row(i,i.day))}</div>`:''}${day(m,on(m))}${more?next.map(k=>day(k,on(k).filter(i=>i.rep?.length!==7))).join(''):''}${next.length?`<button class="lnk" data-a="more" aria-expanded="${more}">${more?'להסתיר את הימים הבאים':'הימים הבאים: '+names}</button>`:''}</section>
+ <section class="pad todo">${part('task','משימות',list('task'),i=>row(i,'x'))}${part('mem','לזכור ולחפש',list('mem'),i=>row(i,'x'))}</section>
+ <div class="end">${S.items.some(i=>!i.rep&&!i.day&&i.done.x)?'<button class="lnk" data-a="sweep">למחוק משימות שסימנתי</button>':''}${S.items.some(i=>!i.rep&&i.day&&i.day<t)?`<button class="lnk" data-a="past">${past?'להסתיר ימים שעברו':'ימים שעברו'}</button>`:''}</div>${old.length?`<section class="pad">${old.map(k=>day(k,on(k).filter(i=>!i.rep))).join('')}</section>`:''}`}
 function draw(){
- shown=T();const c='c'+wday(shown);document.body.className=c;$('#date').textContent=long(shown).replace('יום שבת','שבת');$('#home').hidden=WEB;$('#web').hidden=!WEB;$('#found').hidden=!S.items.length&&!S.draft;if(WEB){$('#view').innerHTML=S.items.length?view():'';$('#view').inert=true;return}$('#view').innerHTML=view();
+ shown=T();$('#date').textContent=long(shown).replace('יום שבת','שבת');$('#home').hidden=WEB;$('#web').hidden=!WEB;$('#found').hidden=!S.items.length&&!S.draft;if(WEB){$('#view').innerHTML=S.items.length?view():'';$('#view').inert=true;return}$('#view').innerHTML=view();
 
  const f=$('#wtext')||$('#etext');if(f&&f!==document.activeElement){f.focus();f.setSelectionRange(f.value.length,f.value.length)}}
 function say(m,act,label){clearTimeout(msgT);$('#msg').hidden=false;$('#msg').innerHTML=`<span>${esc(m)}</span>${act?`<button>${label}</button>`:''}`;if(act)$('#msg button').onclick=()=>{$('#msg').hidden=true;act()};msgT=setTimeout(()=>$('#msg').hidden=true,act?7000:4000)}
@@ -205,7 +207,7 @@ function add(raw,base){
   S.n=(S.n||0)+1;const i={id:'i'+S.n,n:S.n,text:p.text,place:p.place,day:p.day,time:p.time,end:p.end,rep:p.rep,from:T(),done:{}};S.items.push(i);return i});
  if(!made.length)return;put();if(bad){say('הטלפון לא שומר את מה שכותבים כאן.');return}const i=made[0];
  say(made.length>1?'נשמרו '+made.length+' דברים':'נשמר: '+where(i)+(i.time?', '+i.time:''),made.length>1?null:()=>open_(i),'לתקן');}
-function open_(i){const k=i.rep?[0,1,2,3,4,5,6].map(n=>addDays(T(),n)).find(k=>on(k).includes(i)):i.day||'x';W=null;E={id:i.id,k};draw();$('#etext')?.scrollIntoView({block:'center'})}
+function open_(i){const k=i.rep?[0,1,2,3,4,5,6].map(n=>addDays(T(),n)).find(k=>on(k).includes(i)):i.day||'x';W=null;E={id:i.id,k};if(k>addDays(T(),1))more=true;draw();$('#etext')?.scrollIntoView({block:'center'})}
 function close_(){ // שומר מה שפתוח לעריכה או לכתיבה
  if(E){const i=S.items.find(x=>x.id===E.id);if(i&&$('#etext')){const was=E.k,d=i.done[was];i.text=$('#etext').value.trim()||i.text;const t=$('#etime').value;if(t!==(i.time||'')){i.time=t||null;i.end=null}
   const s=$('#eday');if(s){const v=/^\d/.test(s.value)||!i.time?s.value:T(),dated=/^\d/.test(v),k=dated?v:'x';i.day=dated?v:null;i.place=dated?'day':v;if(k!==was){i.done={};if(d)i.done[k]=d}}put()}E=null}
@@ -217,7 +219,7 @@ function bring(t){try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.fro
  for(const i of o.items){const src=i.src||i.id+'@'+i.text;if(have.has(src))continue;S.n=(S.n||0)+1;S.items.push({...i,id:'i'+S.n,n:S.n,src});n++}
  N.value=S.draft=o.draft||'';fit();put();say(bad?'הטלפון לא שומר את מה שכותבים כאן.':n===1?'עבר דבר אחד':'עברו '+n+' דברים')}catch(e){say('ההעתקה לא עברה שלמה. כדאי לנסות שוב.')}}
 const ACT={ck(b){const i=S.items.find(x=>x.id===b.dataset.i),k=b.dataset.k;if(i.done[k])delete i.done[k];else{i.done[k]=T();pop=i.id+k}put();draw();pop=null;document.querySelector(`[data-a=ck][data-i="${i.id}"][data-k="${k}"]`)?.focus({preventScroll:true})},
- ed(b){hush();E={id:b.dataset.i,k:b.dataset.k};draw()},ok(){close_();draw()},rm(){const i=S.items.find(x=>x.id===E.id);E=null;remove([i])},past(){past=!past;draw()},async copy(){const t=MARK+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(S))));try{await navigator.clipboard.writeText(t);say('הועתק. עכשיו פותחים את האייקון ומדביקים.')}catch(e){prompt('להעתיק את הכול:',t)}},sweep(){remove(S.items.filter(i=>!i.rep&&!i.day&&i.done.x))}};
+ ed(b){hush();E={id:b.dataset.i,k:b.dataset.k};draw()},ok(){close_();draw()},rm(){const i=S.items.find(x=>x.id===E.id);E=null;remove([i])},more(){more=!more;draw()},past(){past=!past;draw()},async copy(){const t=MARK+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(S))));try{await navigator.clipboard.writeText(t);say('הועתק. עכשיו פותחים את האייקון ומדביקים.')}catch(e){prompt('להעתיק את הכול:',t)}},sweep(){remove(S.items.filter(i=>!i.rep&&!i.day&&i.done.x))}};
 document.addEventListener('click',e=>{
  const b=e.target.closest('button'),box=e.target.closest('.ed');
  if(e.target.closest('#msg,#big')){if(e.target.closest('#big')&&(E||W)){close_();draw()}return}
