@@ -33,6 +33,8 @@ textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
 #save{display:none;margin-inline-start:auto;min-height:44px;font-weight:600;padding:0 4px}
 #big.on #save{display:block}
 .all{display:block;width:100%;min-height:48px;margin-top:10px;text-align:start;font-weight:600;border-top:1px solid var(--line);padding-top:8px}
+.week{padding-inline:16px}.week .day{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:start;min-height:44px}.week .day+.day{margin-top:5px;padding-top:5px}
+.week h2{font-size:18px;padding-top:9px;line-height:1.25}.week h2 small{display:block;font-size:14px}.week .pad h2+ul,.week h2+ul{margin-top:0}.week .tx{font-size:18px}
 .ask{margin:10px 0 2px}.grid button:disabled{opacity:.35}.set{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.set input{min-height:48px;font-size:22px}.set button{min-height:48px;padding:0 28px;border-radius:24px;background:#d3ddce;font-weight:600}
 .back{display:block;position:sticky;top:0;z-index:2;width:100%;text-align:start;background:var(--bg);padding-top:env(safe-area-inset-top)}.mon{display:flex;align-items:center;justify-content:space-between}.mon button{width:48px;height:48px;font-size:30px;line-height:1}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}.grid span{color:var(--soft);font-size:15px}.grid button{position:relative;min-height:44px;border-radius:50%;max-width:44px;width:100%;justify-self:center}
@@ -198,7 +200,10 @@ const day=k=>part(k,head(k),on(k),i=>row(i,k));
 function view(){
  if(cal)return calendar();
  const t=T(),P=waiting();
- return `<section class="pad">${day(t)}${P.length?`<div class="day"><h2>מחכה מימים קודמים</h2>${ul(P,i=>row(i,i.day))}</div>`:''}${day(addDays(t,1))}<button class="all" data-a="cal">כל הימים</button></section>
+ // השבוע פרוס: שם היום בצד, ומה שקורה לידו. מה שחוזר כל יום מופיע רק היום ומחר
+ const week=[0,1,2,3,4,5,6].map(n=>{const k=addDays(t,n),name=n===0?'היום':n===1?'מחר':DAYS[wday(k)];
+  return part(k,`${name}<small>${n<2?DAYS[wday(k)]+' ':''}${num(k)}</small>`,n<2?on(k):on(k).filter(i=>i.rep?.length!==7),i=>row(i,k))+(n===0&&P.length?`<div class="day"><h2>מחכה<small>מקודם</small></h2>${ul(P,i=>row(i,i.day))}</div>`:'')});
+ return `<section class="pad week">${week.join('')}<button class="all" data-a="cal">כל הימים</button></section>
  <section class="pad todo">${part('task','משימות',list('task'),i=>row(i,'x'))}${part('mem','לזכור ולחפש',list('mem'),i=>row(i,'x'))}</section>
  <div class="end">${S.items.some(i=>!i.rep&&!i.day&&i.done.x)?'<button class="lnk" data-a="sweep">למחוק משימות שסימנתי</button>':''}</div>`}
 const month=(m,n)=>{const[a,b]=m.split('-').map(Number),d=new Date(a,b-1+n,1,12);return keyOf(d).slice(0,7)};
@@ -220,7 +225,7 @@ function add(raw,base){
   S.n=(S.n||0)+1;const i={id:'i'+S.n,n:S.n,text:p.text,place:p.place,day:p.day,time:p.time,end:p.end,rep:p.rep,from:T(),done:{}};S.items.push(i);return i});
  if(!made.length)return;put();if(bad){say('הטלפון לא שומר את מה שכותבים כאן.');return}const i=made[0];
  say(made.length>1?'נשמרו '+made.length+' דברים':'נשמר: '+where(i)+(i.time?', '+i.time:''),made.length>1?null:()=>open_(i),'לתקן');}
-function open_(i){const k=i.rep?[0,1,2,3,4,5,6].map(n=>addDays(T(),n)).find(k=>on(k).includes(i)):i.day||'x';W=null;E={id:i.id,k};const far=k!=='x'&&k!==T()&&k!==addDays(T(),1)&&!waiting().includes(i);cal=far?{m:k.slice(0,7),d:k}:null;draw();$('#etext')?.scrollIntoView({block:'center'})}
+function open_(i){const k=i.rep?[0,1,2,3,4,5,6].map(n=>addDays(T(),n)).find(k=>on(k).includes(i)):i.day||'x';W=null;E={id:i.id,k};const far=k!=='x'&&(k<T()||k>addDays(T(),6))&&!waiting().includes(i);cal=far?{m:k.slice(0,7),d:k}:null;draw();$('#etext')?.scrollIntoView({block:'center'})}
 function close_(){ // שומר מה שפתוח לעריכה או לכתיבה
  if(E){const i=S.items.find(x=>x.id===E.id);if(i&&$('#etext')){const was=E.k,d=i.done[was];i.text=$('#etext').value.trim()||i.text;const t=$('#etime').value;if(t!==(i.time||'')){i.time=t||null;i.end=null}
   const s=$('#eday');if(s){const v=/^\d/.test(s.value)||!i.time?s.value:T(),dated=/^\d/.test(v),k=dated?v:'x';i.day=dated?v:null;i.place=dated?'day':v;if(k!==was){i.done={};if(d)i.done[k]=d}}put()}E=null}
@@ -255,7 +260,7 @@ const keep=()=>{if(!N.value.trim())return;const v=N.value;if(v.trim().startsWith
 $('#big').onsubmit=e=>{e.preventDefault();keep()};N.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();keep()}};
 $('#big').onclick=e=>{if(e.target.id!=='save')N.focus()};
 // גרסה חדשה נטענת לבד כשחוזרים לפתק. בכל שינוי בקובץ מעלים את המספר
-const VER='9';let asked=0;
+const VER='10';let asked=0;
 async function renew(){if(Date.now()-asked<30000||E||W||document.activeElement===N)return;asked=Date.now();try{const t=await(await fetch('./?v='+asked,{cache:'no-store'})).text(),v=t.match(/const VER='(\d+)'/)?.[1];if(!v||+v<=+VER||E||W||document.activeElement===N||sessionStorage.getItem('renew')===v)return;sessionStorage.setItem('renew',v);put();if('caches'in window)for(const k of await caches.keys())if(k.startsWith('petek'))await caches.delete(k);location.replace('./?r='+v)}catch(e){}}
 setTimeout(renew,1500);
 const fresh=()=>{if(shown!==T()&&!E&&!W)draw()};setInterval(fresh,20000);document.addEventListener('input',e=>{if(e.target.id==='atime')cal.t=e.target.value});
