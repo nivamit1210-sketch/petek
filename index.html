@@ -42,6 +42,7 @@ ul{list-style:none;padding:0}
 .ck{flex:none;width:44px;height:44px;margin-inline-start:-9px;display:grid;place-items:center}
 .ck i{width:25px;height:25px;border-radius:50%;border:2px solid var(--d);background:#fff;display:grid;place-items:center;transition:background .2s}
 .ck svg{width:15px;height:15px;stroke:var(--ink);stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
+.ck .who{width:17px;height:17px;fill:#7f9676;stroke:none;stroke-dasharray:none}
 .done .ck i{background:var(--d)}.done .ck svg{stroke-dashoffset:0}
 .tx{flex:1;min-width:0;text-align:start;padding:8px 0;min-height:44px;overflow-wrap:anywhere}
 .tx b{font-weight:600;margin-left:8px;display:inline-block}
@@ -169,17 +170,20 @@ const order=(a,b)=>(a.time?0:1)-(b.time?0:1)||(a.time||'').localeCompare(b.time|
 const on=k=>S.items.filter(i=>i.rep?i.rep.includes(wday(k))&&k>=i.from:i.day===k).sort(order);
 const list=p=>S.items.filter(i=>i.place===p&&!i.rep&&!i.day).sort((a,b)=>a.n-b.n);
 // מה שלא נעשה בימים שעברו מחכה בשקט. אם סומן היום, הוא נשאר במקום עד סוף היום
-const waiting=()=>S.items.filter(i=>!i.rep&&i.day&&i.day<T()&&(!i.done[i.day]||i.done[i.day]===T())).sort((a,b)=>a.day.localeCompare(b.day)||order(a,b));
+const waiting=()=>S.items.filter(i=>!i.rep&&!care(i)&&i.day&&i.day<T()&&(!i.done[i.day]||i.done[i.day]===T())).sort((a,b)=>a.day.localeCompare(b.day)||order(a,b));
 const long=k=>'יום '+DAYS[wday(k)]+', '+toDate(k).getDate()+' ב'+MONTHS[toDate(k).getMonth()];
 const nice=k=>k===T()?'היום':k===addDays(T(),1)?'מחר':wday(k)===6?'שבת':'יום '+DAYS[wday(k)];
 const num=k=>toDate(k).getDate()+'.'+(toDate(k).getMonth()+1);
 const V='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 11l4 4 8-9"/></svg>';
+// טיפול: יש לו יום, ומספר טיפול בסוגריים: שירי (12). כל השאר הוא פגישה או משימה
+const care=i=>!!(i.day||i.rep)&&/\(\d{1,3}\)/.test(i.text);
+const WHO='<svg class="who" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6.4" r="3.4"/><path d="M3.6 17.2c.5-4 3-6 6.4-6s5.9 2 6.4 6z"/></svg>';
 const repText=r=>r.length===7?'כל יום':'כל '+(r[0]===6?'שבת':'יום '+DAYS[r[0]]);
 const hours=i=>i.time?i.time+(i.end?'–'+i.end:''):'';
 function row(i,k){
  if(E&&E.id===i.id&&E.k===k)return editor(i);
  const d=!!i.done[k];
- return `<li class="it${d?' done':''}${pop===i.id+k?' pop':''}"><button class="ck" data-a="ck" data-i="${i.id}" data-k="${k}" role="checkbox" aria-checked="${d}" aria-label="${esc(i.text)}"><i>${V}</i></button><button class="tx" data-a="ed" data-i="${i.id}" data-k="${k}">${i.time?`<b dir="ltr">${hours(i)}</b>`:''}<span>${esc(i.text)}</span>${i.rep?` <small>${repText(i.rep)}</small>`:''}</button></li>`}
+ return `<li class="it${d?' done':''}${pop===i.id+k?' pop':''}"><button class="ck" data-a="ck" data-i="${i.id}" data-k="${k}" role="checkbox" aria-checked="${d}" aria-label="${esc(i.text)}${care(i)?', טיפול':''}"><i>${care(i)&&!d?WHO:V}</i></button><button class="tx" data-a="ed" data-i="${i.id}" data-k="${k}">${i.time?`<b dir="ltr">${hours(i)}</b>`:''}<span>${esc(i.text)}</span>${i.rep?` <small>${repText(i.rep)}</small>`:''}</button></li>`}
 function editor(i){
  const ks=[...Array(60).keys()].map(n=>addDays(T(),n));if(i.day&&!ks.includes(i.day))ks.unshift(i.day);
  const at=i.day||i.place,o=(v,t)=>`<option value="${v}"${v===at?' selected':''}>${t}</option>`;
@@ -229,8 +233,8 @@ function bring(t){try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.fro
 const ACT={ck(b){const i=S.items.find(x=>x.id===b.dataset.i),k=b.dataset.k;if(i.done[k])delete i.done[k];else{i.done[k]=T();pop=i.id+k}put();draw();pop=null;document.querySelector(`[data-a=ck][data-i="${i.id}"][data-k="${k}"]`)?.focus({preventScroll:true})},
  ed(b){hush();E={id:b.dataset.i,k:b.dataset.k};draw()},rm(){const i=S.items.find(x=>x.id===E.id);E=null;remove([i])},cal(){cal={m:T().slice(0,7),d:T()};draw();scrollTo(0,0)},home(){cal=null;draw();scrollTo(0,0)},mo(b){cal.m=month(cal.m,+b.dataset.n);draw()},pick(b){cal.d=b.dataset.k;draw()},
  // אותו שם ואותה שעה, שבוע קדימה. "לשנות" פותח את החדש לתאריך אחר
- again(b){const i=S.items.find(x=>x.id===b.dataset.i);let w=addDays(i.day,7);while(w<=T())w=addDays(w,7);S.n++;const hit=on(w).find(x=>x.time&&x.time===i.time),c={...i,id:'i'+S.n,n:S.n,day:w,from:T(),done:{},src:undefined};S.items.push(c);put();draw();
-  say(bad?'הטלפון לא שומר את מה שכותבים כאן.':'נקבע ל'+where(c)+(c.time?', '+c.time:'')+(hit?'. באותה שעה: '+hit.text:''),bad?null:()=>open_(c),'לשנות')},sweep(){remove(S.items.filter(i=>!i.rep&&!i.day&&i.done.x))}};
+ again(b){const i=S.items.find(x=>x.id===b.dataset.i);let w=addDays(i.day,7);while(w<=T())w=addDays(w,7);S.n++;const hit=on(w).find(x=>x.time&&x.time===i.time),c={...i,id:'i'+S.n,n:S.n,day:w,text:i.text.replace(/\((\d{1,3})\)/,(m,n)=>'('+(+n+1)+')'),from:T(),done:{},src:undefined};S.items.push(c);put();draw();
+  say(bad?'הטלפון לא שומר את מה שכותבים כאן.':'נקבע: '+c.text+', '+where(c)+(c.time?', '+c.time:'')+(hit?'. באותה שעה: '+hit.text:''),bad?null:()=>open_(c),'לשנות')},sweep(){remove(S.items.filter(i=>!i.rep&&!i.day&&i.done.x))}};
 document.addEventListener('click',e=>{
  const b=e.target.closest('button'),box=e.target.closest('.ed');
  if(e.target.closest('#msg,#big')){if(e.target.closest('#big')&&(E||W)){close_();draw()}return}
@@ -247,7 +251,7 @@ const keep=()=>{if(!N.value.trim())return;const v=N.value;if(v.trim().startsWith
 $('#big').onsubmit=e=>{e.preventDefault();keep()};N.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();keep()}};
 $('#big').onclick=e=>{if(e.target.id!=='save')N.focus()};
 // גרסה חדשה נטענת לבד כשחוזרים לפתק. בכל שינוי בקובץ מעלים את המספר
-const VER='7';let asked=0;
+const VER='8';let asked=0;
 async function renew(){if(Date.now()-asked<30000||E||W||document.activeElement===N)return;asked=Date.now();try{const t=await(await fetch('./?v='+asked,{cache:'no-store'})).text(),v=t.match(/const VER='(\d+)'/)?.[1];if(!v||+v<=+VER||E||W||document.activeElement===N||sessionStorage.getItem('renew')===v)return;sessionStorage.setItem('renew',v);put();if('caches'in window)for(const k of await caches.keys())if(k.startsWith('petek'))await caches.delete(k);location.replace('./?r='+v)}catch(e){}}
 setTimeout(renew,1500);
 const fresh=()=>{if(shown!==T()&&!E&&!W)draw()};setInterval(fresh,20000);addEventListener('pagehide',()=>{if(E||W)close_()});document.addEventListener('visibilitychange',()=>{if(document.hidden){if(E||W){close_();draw()}}else{fresh();renew()}});
