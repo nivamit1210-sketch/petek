@@ -32,8 +32,7 @@ h2 small{font-size:16px;font-weight:400;color:var(--soft)}
 textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
 #save{display:none;margin-inline-start:auto;min-height:44px;font-weight:600;padding:0 4px}
 #big.on #save{display:block}
-.wide{display:block;width:100%;min-height:48px;margin-top:12px;border-radius:24px;background:#fff;font-weight:600;border:1.5px solid var(--d)}
-.ed .ok.wide{width:auto;padding:0 28px;margin-top:0}.ed p{padding-top:6px}.ed b{font-weight:600}.ed input[type=date]{min-height:44px;font-size:17px}.quick button{text-decoration:underline;text-decoration-color:var(--d);text-underline-offset:5px;text-decoration-thickness:2px}
+.all{display:block;width:100%;min-height:48px;margin-top:10px;text-align:start;font-weight:600;border-top:1px solid var(--line);padding-top:8px}
 .back{display:block;position:sticky;top:0;z-index:2;width:100%;text-align:start;background:var(--bg);padding-top:env(safe-area-inset-top)}.mon{display:flex;align-items:center;justify-content:space-between}.mon button{width:48px;height:48px;font-size:30px;line-height:1}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}.grid span{color:var(--soft);font-size:15px}.grid button{position:relative;min-height:44px;border-radius:50%;max-width:44px;width:100%;justify-self:center}
 .grid .has::after{content:'';position:absolute;bottom:5px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#7f9676}.grid .now{font-weight:600;box-shadow:inset 0 0 0 1.5px var(--d)}.grid .sel{background:#d3ddce;font-weight:600}
@@ -57,7 +56,6 @@ ul{list-style:none;padding:0}
 .ed div{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;margin-top:6px}
 .ed select,.ed input[type=time],.ed button{min-height:44px;font-size:17px;max-width:100%}
 .ed select{appearance:none;-webkit-appearance:none;text-decoration:underline;text-decoration-color:var(--d);text-underline-offset:5px;text-decoration-thickness:2px}
-.ed .ok{font-weight:600;margin-inline-start:auto}
 .day{cursor:text}
 .tip{color:var(--soft);font-size:17px;margin-top:6px}
 .lnk{min-height:44px;color:var(--soft);font-size:17px;text-decoration:underline;text-underline-offset:4px}
@@ -74,7 +72,7 @@ textarea:focus-visible,.w:focus-visible{outline:0}
 <main>
  <div id="home"><h1 id="date"></h1>
   <form id="big" class="pad"><textarea id="note" aria-label="מה לזכור?" placeholder="מה לזכור?" enterkeyhint="done" autocomplete="off"></textarea><button id="save">לשמור</button></form>
-  <p class="tip">בינתיים הפתק רק זוכר. תזכורות עוד לא נשלחות.</p>
+  <p class="tip">עוד בלי תזכורות.</p>
  </div>
  <div id="web" hidden><h1>רגע לפני שכותבים</h1><section class="pad"><p>הפתק שומר רק כשפותחים אותו מהאייקון שלו.</p><ol><li>פותחים את הדף הזה ב-Safari.</li><li>לוחצים על שיתוף, ואז "הוספה למסך הבית".</li><li>נכנסים מהאייקון "הפתק שלי" וכותבים שם.</li></ol></section><section id="found" hidden><h2>מצאתי כאן דברים שכבר כתבת</h2><p class="tip">מעתיקים אותם, פותחים את האייקון, מדביקים בפתק הגדול ושומרים.</p><button class="pad cp" data-a="copy">להעתיק הכול</button></section></div>
  <div id="view"></div>
@@ -182,15 +180,10 @@ function row(i,k){
  if(E&&E.id===i.id&&E.k===k)return editor(i);
  const d=!!i.done[k];
  return `<li class="it${d?' done':''}${pop===i.id+k?' pop':''}"><button class="ck" data-a="ck" data-i="${i.id}" data-k="${k}" role="checkbox" aria-checked="${d}" aria-label="${esc(i.text)}"><i>${V}</i></button><button class="tx" data-a="ed" data-i="${i.id}" data-k="${k}">${i.time?`<b dir="ltr">${hours(i)}</b>`:''}<span>${esc(i.text)}</span>${i.rep?` <small>${repText(i.rep)}</small>`:''}</button></li>`}
-// לקבוע שוב: אותו שם ואותה שעה, שבוע קדימה, ואפשר לשנות
-function rebook(i){const k=i.day;let w=addDays(k,7),w2;while(w<=T())w=addDays(w,7);w2=addDays(w,7);
- return `<li class="ed"><p><b>לקבוע שוב: ${esc(i.text)}</b></p><div><input type="date" id="aday" value="${w}" min="${T()}" aria-label="תאריך"><input type="time" id="atime" value="${i.time||''}" aria-label="שעה"></div><div class="quick"><button data-a="plus" data-k="${w}">${nice(w)} ${num(w)}</button><button data-a="plus" data-k="${w2}">${nice(w2)} ${num(w2)}</button></div><p class="tip" id="busy"></p><div><button data-a="ok">ביטול</button><button class="ok wide" data-a="book" data-i="${i.id}">לקבוע</button></div></li>`}
-const busy=()=>{const k=$('#aday')?.value;if(k)$('#busy').textContent=nice(k)+' '+num(k)+': '+(on(k).filter(i=>i.time).map(i=>hours(i)+' '+i.text).join(', ')||'עוד אין כלום עם שעה')};
 function editor(i){
- if(E.again)return rebook(i);
  const ks=[...Array(60).keys()].map(n=>addDays(T(),n));if(i.day&&!ks.includes(i.day))ks.unshift(i.day);
  const at=i.day||i.place,o=(v,t)=>`<option value="${v}"${v===at?' selected':''}>${t}</option>`;
- return `<li class="ed"><input class="w" id="etext" value="${esc(i.text)}" aria-label="הטקסט" enterkeyhint="done" autocomplete="off"><div>${i.rep?`<span>${repText(i.rep)}</span>`:`<select id="eday" aria-label="לאן שייך">${ks.map(k=>o(k,nice(k)+' '+num(k))).join('')}${o('task','משימות')}${o('mem','לזכור ולחפש')}</select>`}<input type="time" id="etime" value="${i.time||''}" aria-label="שעה"></div><div><button data-a="rm">למחוק</button>${i.day&&!i.rep?`<button data-a="again" data-i="${i.id}" data-k="${E.k}">לקבוע שוב</button>`:''}<button class="ok" data-a="ok">סיימתי</button></div></li>`}
+ return `<li class="ed"><input class="w" id="etext" value="${esc(i.text)}" aria-label="הטקסט" enterkeyhint="done" autocomplete="off"><div>${i.rep?`<span>${repText(i.rep)}</span>`:`<select id="eday" aria-label="לאן שייך">${ks.map(k=>o(k,nice(k)+' '+num(k))).join('')}${o('task','משימות')}${o('mem','לזכור ולחפש')}</select>`}<input type="time" id="etime" value="${i.time||''}" aria-label="שעה"></div><div>${i.day&&!i.rep?`<button data-a="again" data-i="${i.id}" data-k="${E.k}">לקבוע שוב</button>`:''}<button data-a="rm">למחוק</button></div></li>`}
 const writer=w=>W===w?`<li class="ed"><input class="w" id="wtext" placeholder="לכתוב כאן" aria-label="לכתוב כאן" enterkeyhint="done" autocomplete="off"></li>`:'';
 const ul=(L,f,w)=>L.length||W===w&&w?`<ul>${L.map(f).join('')}${w?writer(w):''}</ul>`:'';
 const part=(w,head,L,f)=>`<div class="day" data-w="${w}"><h2>${head}</h2>${ul(L,f,w)}</div>`;
@@ -200,16 +193,16 @@ const day=k=>part(k,head(k),on(k),i=>row(i,k));
 function view(){
  if(cal)return calendar();
  const t=T(),P=waiting();
- return `<section class="pad">${day(t)}${P.length?`<div class="day"><h2>מחכה מימים קודמים</h2>${ul(P,i=>row(i,i.day))}</div>`:''}${day(addDays(t,1))}<button class="wide" data-a="cal">כל הימים</button></section>
+ return `<section class="pad">${day(t)}${P.length?`<div class="day"><h2>מחכה מימים קודמים</h2>${ul(P,i=>row(i,i.day))}</div>`:''}${day(addDays(t,1))}<button class="all" data-a="cal">כל הימים</button></section>
  <section class="pad todo">${part('task','משימות',list('task'),i=>row(i,'x'))}${part('mem','לזכור ולחפש',list('mem'),i=>row(i,'x'))}</section>
- <div class="end">${S.items.some(i=>!i.rep&&!i.day&&i.done.x)?'<button class="lnk" data-a="sweep">למחוק משימות שסימנתי</button>':''}${S.items.length&&!WEB?'<button class="lnk" data-a="copy">להעתיק הכול</button>':''}</div>`}
+ <div class="end">${S.items.some(i=>!i.rep&&!i.day&&i.done.x)?'<button class="lnk" data-a="sweep">למחוק משימות שסימנתי</button>':''}</div>`}
 const month=(m,n)=>{const[a,b]=m.split('-').map(Number),d=new Date(a,b-1+n,1,12);return keyOf(d).slice(0,7)};
 function calendar(){
  const t=T(),[y,mo]=cal.m.split('-').map(Number),first=cal.m+'-01',len=new Date(y,mo,0).getDate();
  const cells=[...Array(wday(first)).fill(''),...[...Array(len).keys()].map(n=>cal.m+'-'+pad(n+1))];
  return `<button class="lnk back" data-a="home">חזרה לפתק</button><section class="pad"><div class="mon"><button data-a="mo" data-n="-1" aria-label="החודש הקודם">‹</button><h2>${MONTHS[mo-1]} ${y}</h2><button data-a="mo" data-n="1" aria-label="החודש הבא">›</button></div>
  <div class="grid" aria-hidden="true">${['א','ב','ג','ד','ה','ו','ש'].map(x=>`<span>${x}</span>`).join('')}</div><div class="grid">${cells.map(k=>k?`<button data-a="pick" data-k="${k}" class="${k===t?'now ':''}${k===cal.d?'sel ':''}${on(k).some(i=>i.rep?.length!==7)?'has':''}" aria-label="${long(k)}"${k===cal.d?' aria-current="date"':''}>${+k.slice(8)}</button>`:'<i></i>').join('')}</div></section>
- <section class="pad">${[...Array(cal.n).keys()].map(n=>day(addDays(cal.d,n))).join('')}</section>`}
+ <section class="pad">${day(cal.d)}</section>${S.items.length?'<button class="lnk" data-a="copy">להעתיק הכול</button>':''}`}
 function draw(){
  shown=T();$('#date').textContent=long(shown).replace('יום שבת','שבת');$('#home').hidden=WEB||!!cal;$('#web').hidden=!WEB;$('#found').hidden=!S.items.length&&!S.draft;if(WEB){$('#view').innerHTML=S.items.length?view():'';$('#view').inert=true;return}$('#view').innerHTML=view();
 
@@ -222,7 +215,7 @@ function add(raw,base){
   S.n=(S.n||0)+1;const i={id:'i'+S.n,n:S.n,text:p.text,place:p.place,day:p.day,time:p.time,end:p.end,rep:p.rep,from:T(),done:{}};S.items.push(i);return i});
  if(!made.length)return;put();if(bad){say('הטלפון לא שומר את מה שכותבים כאן.');return}const i=made[0];
  say(made.length>1?'נשמרו '+made.length+' דברים':'נשמר: '+where(i)+(i.time?', '+i.time:''),made.length>1?null:()=>open_(i),'לתקן');}
-function open_(i){const k=i.rep?[0,1,2,3,4,5,6].map(n=>addDays(T(),n)).find(k=>on(k).includes(i)):i.day||'x';W=null;E={id:i.id,k};const far=k!=='x'&&k!==T()&&k!==addDays(T(),1)&&!waiting().includes(i);cal=far?{m:k.slice(0,7),d:k,n:21}:null;draw();$('#etext')?.scrollIntoView({block:'center'})}
+function open_(i){const k=i.rep?[0,1,2,3,4,5,6].map(n=>addDays(T(),n)).find(k=>on(k).includes(i)):i.day||'x';W=null;E={id:i.id,k};const far=k!=='x'&&k!==T()&&k!==addDays(T(),1)&&!waiting().includes(i);cal=far?{m:k.slice(0,7),d:k}:null;draw();$('#etext')?.scrollIntoView({block:'center'})}
 function close_(){ // שומר מה שפתוח לעריכה או לכתיבה
  if(E){const i=S.items.find(x=>x.id===E.id);if(i&&$('#etext')){const was=E.k,d=i.done[was];i.text=$('#etext').value.trim()||i.text;const t=$('#etime').value;if(t!==(i.time||'')){i.time=t||null;i.end=null}
   const s=$('#eday');if(s){const v=/^\d/.test(s.value)||!i.time?s.value:T(),dated=/^\d/.test(v),k=dated?v:'x';i.day=dated?v:null;i.place=dated?'day':v;if(k!==was){i.done={};if(d)i.done[k]=d}}put()}E=null}
@@ -234,20 +227,19 @@ function bring(t){try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.fro
  for(const i of o.items){const src=i.src||i.id+'@'+i.text;if(have.has(src))continue;S.n=(S.n||0)+1;S.items.push({...i,id:'i'+S.n,n:S.n,src});n++}
  N.value=S.draft=o.draft||'';fit();put();say(bad?'הטלפון לא שומר את מה שכותבים כאן.':n===1?'עבר דבר אחד':'עברו '+n+' דברים')}catch(e){say('ההעתקה לא עברה שלמה. כדאי לנסות שוב.')}}
 const ACT={ck(b){const i=S.items.find(x=>x.id===b.dataset.i),k=b.dataset.k;if(i.done[k])delete i.done[k];else{i.done[k]=T();pop=i.id+k}put();draw();pop=null;document.querySelector(`[data-a=ck][data-i="${i.id}"][data-k="${k}"]`)?.focus({preventScroll:true})},
- ed(b){hush();E={id:b.dataset.i,k:b.dataset.k};draw()},ok(){close_();draw()},rm(){const i=S.items.find(x=>x.id===E.id);E=null;remove([i])},cal(){cal={m:T().slice(0,7),d:T(),n:21};draw();scrollTo(0,0)},home(){cal=null;draw();scrollTo(0,0)},mo(b){cal.m=month(cal.m,+b.dataset.n);draw()},pick(b){cal.d=b.dataset.k;cal.n=21;draw()},
- again(b){const i=S.items.find(x=>x.id===b.dataset.i);E={id:i.id,k:b.dataset.k,again:1};draw();busy()},plus(b){$('#aday').value=b.dataset.k;busy()},
- book(b){const i=S.items.find(x=>x.id===b.dataset.i),d=b.d,t=b.t;S.n++;const mins=x=>x.slice(0,2)*60+ +x.slice(3),c={...i,id:'i'+S.n,n:S.n,day:d,time:t||null,end:null,from:T(),done:{},src:undefined};
-  if(i.end&&i.time&&t){const z=(mins(t)+mins(i.end)-mins(i.time)+1440)%1440;c.end=pad(z/60|0)+':'+pad(z%60)}S.items.push(c);put();draw();say(bad?'הטלפון לא שומר את מה שכותבים כאן.':'נקבע: '+i.text+', '+where(c)+(c.time?', '+c.time:''),bad?null:()=>open_(c),'לתקן')},sweep(){remove(S.items.filter(i=>!i.rep&&!i.day&&i.done.x))}};
+ ed(b){hush();E={id:b.dataset.i,k:b.dataset.k};draw()},rm(){const i=S.items.find(x=>x.id===E.id);E=null;remove([i])},cal(){cal={m:T().slice(0,7),d:T()};draw();scrollTo(0,0)},home(){cal=null;draw();scrollTo(0,0)},mo(b){cal.m=month(cal.m,+b.dataset.n);draw()},pick(b){cal.d=b.dataset.k;draw()},
+ // אותו שם ואותה שעה, שבוע קדימה. "לשנות" פותח את החדש לתאריך אחר
+ again(b){const i=S.items.find(x=>x.id===b.dataset.i);let w=addDays(i.day,7);while(w<=T())w=addDays(w,7);S.n++;const hit=on(w).find(x=>x.time&&x.time===i.time),c={...i,id:'i'+S.n,n:S.n,day:w,from:T(),done:{},src:undefined};S.items.push(c);put();draw();
+  say(bad?'הטלפון לא שומר את מה שכותבים כאן.':'נקבע ל'+where(c)+(c.time?', '+c.time:'')+(hit?'. באותה שעה: '+hit.text:''),bad?null:()=>open_(c),'לשנות')},sweep(){remove(S.items.filter(i=>!i.rep&&!i.day&&i.done.x))}};
 document.addEventListener('click',e=>{
  const b=e.target.closest('button'),box=e.target.closest('.ed');
  if(e.target.closest('#msg,#big')){if(e.target.closest('#big')&&(E||W)){close_();draw()}return}
 
  if(box&&!b)return;
- const d=b?.dataset;if(d?.a){if(d.a==='plus'){ACT.plus(b);return}if(d.a==='book'){b.d=$('#aday').value;b.t=$('#atime').value;if(!b.d){$('#aday').focus();return}}if(d.a!=='rm')close_();ACT[d.a](b);return}
+ const d=b?.dataset;if(d?.a){if(d.a!=='rm')close_();ACT[d.a](b);return}
  const w=e.target.closest('[data-w]')?.dataset.w,had=E||W;close_();if(w&&!had)W=w;if(w||had)draw()});
 document.addEventListener('keydown',e=>{if(e.isComposing||e.key!=='Enter')return;if(e.target.id==='etext'){e.preventDefault();close_();draw()}if(e.target.id==='wtext'){e.preventDefault();const w=W,v=e.target.value.trim();close_();if(v)W=w;draw()}});
-document.addEventListener('input',e=>{if(e.target.id==='aday')busy()});
-addEventListener('scroll',()=>{if(cal&&!E&&!W&&innerHeight+scrollY>document.documentElement.scrollHeight-500&&cal.n<400){cal.n+=21;draw()}},{passive:true});
+
 // הפתק הגדול
 const N=$('#note'),fit=()=>{N.style.height='auto';N.style.height=N.scrollHeight+'px';$('#big').classList.toggle('on',!!N.value.trim())};
 N.value=S.draft||'';N.oninput=()=>{S.draft=N.value;put();fit()};
@@ -255,7 +247,7 @@ const keep=()=>{if(!N.value.trim())return;const v=N.value;if(v.trim().startsWith
 $('#big').onsubmit=e=>{e.preventDefault();keep()};N.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();keep()}};
 $('#big').onclick=e=>{if(e.target.id!=='save')N.focus()};
 // גרסה חדשה נטענת לבד כשחוזרים לפתק. בכל שינוי בקובץ מעלים את המספר
-const VER='6';let asked=0;
+const VER='7';let asked=0;
 async function renew(){if(Date.now()-asked<30000||E||W||document.activeElement===N)return;asked=Date.now();try{const t=await(await fetch('./?v='+asked,{cache:'no-store'})).text(),v=t.match(/const VER='(\d+)'/)?.[1];if(!v||+v<=+VER||E||W||document.activeElement===N||sessionStorage.getItem('renew')===v)return;sessionStorage.setItem('renew',v);put();if('caches'in window)for(const k of await caches.keys())if(k.startsWith('petek'))await caches.delete(k);location.replace('./?r='+v)}catch(e){}}
 setTimeout(renew,1500);
 const fresh=()=>{if(shown!==T()&&!E&&!W)draw()};setInterval(fresh,20000);addEventListener('pagehide',()=>{if(E||W)close_()});document.addEventListener('visibilitychange',()=>{if(document.hidden){if(E||W){close_();draw()}}else{fresh();renew()}});
