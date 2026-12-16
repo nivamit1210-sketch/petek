@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>הפתק שלי</title>
+<meta name="theme-color" content="#fffaf8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="הפתק שלי">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600&display=swap">
+<style>
+/* לכל יום בשבוע צבע קבוע משלו, כדי שהעין תזכור אותו */
+:root{--bg:#fffaf8;--ink:#4b3145;--soft:#7c6075;--line:#4b31451f}
+.c0{--p:#ffdccd;--d:#f2a68a}.c1{--p:#ffd8e4;--d:#ee94b2}.c2{--p:#e9defb;--d:#b79be6}.c3{--p:#d5f2df;--d:#7fcb9c}.c4{--p:#fff0c4;--d:#e9c25c}.c5{--p:#ffe2c0;--d:#f0b06a}.c6{--p:#f6dcf3;--d:#d996d0}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{font:400 19px/1.5 'Rubik',system-ui,sans-serif;color:var(--ink);min-height:100dvh}
+button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;padding:0;border-radius:0}
+button,select{cursor:pointer}
+main{max-width:560px;margin:auto;padding:calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bottom) + 130px)}
+h1{font-size:30px;font-weight:600;line-height:1.2}
+h2{font-size:22px;font-weight:600;line-height:1.3}
+h2 small{font-size:16px;font-weight:400;color:var(--soft)}
+.pad{background:var(--p);border-radius:22px;padding:18px 20px;margin-top:16px}
+#big textarea{display:block;width:100%;min-height:150px;resize:none;outline:0;font-size:23px;line-height:1.5}
+textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
+#save{display:block;margin-inline-start:auto;min-height:44px;font-weight:600;padding:0 4px;visibility:hidden}
+#big.on #save{visibility:visible}
+section{margin-top:30px}
+ul{list-style:none;padding:0}
+.it{display:flex;align-items:flex-start;gap:4px}
+.ck{flex:none;width:44px;height:44px;margin-inline-start:-9px;display:grid;place-items:center}
+.ck i{width:25px;height:25px;border-radius:50%;border:2px solid var(--d);background:#fff;display:grid;place-items:center;transition:background .2s}
+.ck svg{width:15px;height:15px;stroke:var(--ink);stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
+.done .ck i{background:var(--d)}.done .ck svg{stroke-dashoffset:0}
+.tx{flex:1;min-width:0;text-align:start;padding:8px 0;min-height:44px;overflow-wrap:anywhere}
+.tx b{font-weight:600;margin-left:8px;display:inline-block}
+.tx small{font-size:15px;color:var(--soft)}
+.done .tx span{color:var(--soft);text-decoration:line-through;text-decoration-color:var(--d);text-decoration-thickness:2px}
+.pop .ck i{animation:pop .45s}.pop .ck svg{animation:draw .35s .05s both}
+@keyframes pop{40%{transform:scale(1.35);box-shadow:0 0 0 9px color-mix(in srgb,var(--d) 28%,transparent)}}
+@keyframes draw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+.none{color:var(--soft);padding:6px 0}
+.ed{padding:6px 0 10px}
+.ed .w{width:100%;min-height:44px;outline:0;border-bottom:2px solid var(--d);border-radius:0}
+.ed div{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;margin-top:6px}
+.ed select,.ed input[type=time],.ed button{min-height:44px;font-size:17px;max-width:100%}
+.ed select{appearance:none;-webkit-appearance:none;text-decoration:underline;text-decoration-color:var(--d);text-underline-offset:5px;text-decoration-thickness:2px}
+.ed .ok{font-weight:600;margin-inline-start:auto}
+.day{cursor:text}
+.tip{color:var(--soft);font-size:17px;margin-top:6px}
+.lnk{min-height:44px;color:var(--soft);font-size:17px;text-decoration:underline;text-underline-offset:4px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:6px 20px calc(env(safe-area-inset-bottom) + 8px);display:flex;justify-content:center;gap:10px;z-index:2}
+nav button{min-width:92px;min-height:48px;border-radius:24px;color:var(--soft)}
+nav button[aria-current]{background:var(--p);color:var(--ink);font-weight:600}
+#msg{position:fixed;inset:auto 20px calc(env(safe-area-inset-bottom) + 76px);max-width:520px;margin:auto;background:#fff;border:2px solid var(--d);border-radius:18px;padding:8px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;z-index:3;font-size:17px}
+#msg button{min-height:44px;font-weight:600;flex:none}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--d);outline-offset:2px;border-radius:8px}
+textarea:focus-visible,.w:focus-visible{outline:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+ <div id="home"><h1 id="date"></h1>
+  <form id="big" class="pad"><textarea id="note" aria-label="מה לזכור?" placeholder="מה לזכור?" enterkeyhint="done" autocomplete="off"></textarea><button id="save">לשמור</button></form>
+  <p class="tip">בינתיים הפתק רק זוכר. תזכורות עוד לא נשלחות.</p>
+ </div>
+ <div id="view"></div>
+</main>
+<div id="msg" role="status" hidden></div>
+<nav aria-label="דפים"><button data-t="today">היום</button><button data-t="days">ימים</button><button data-t="any">כללי</button></nav>
+<script>
+/* הופך משפט חופשי בעברית ליום, שעה ומקום. בלי רשת ובלי AI: הכול נשאר בטלפון */
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const toDate=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c,12)};
+const addDays=(k,n)=>{const d=toDate(k);d.setDate(d.getDate()+n);return keyOf(d)};
+const wday=k=>toDate(k).getDay();
+const DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const PARSE=(()=>{
+ const B='(?<![\\u0590-\\u05ff\\w.:/])',E='(?![\\u0590-\\u05ff\\w])';
+ const NUM={'יומיים':2,'שלושה':3,'ארבעה':4,'חמישה':5,'שישה':6,'שבעה':7,'שמונה':8,'תשעה':9,'עשרה':10};
+ const LET={'א':0,'ב':1,'ג':2,'ד':3,'ה':4,'ו':5};
+ const WD='('+DAYS.join('|')+"|[אבגדהו]['׳])";
+ const wd=s=>{const i=DAYS.indexOf(s);return i<0?LET[s[0]]:i};
+ const UNIT='(?!\\s*(?:%|₪|שקל|ש"ח|שח|קילו|ק"ג|גרם|ליטר|מטר|דקות|דקה|שעות|ימים|שבועות|חודשים|אחוז|פעמים|אנשים|חנויות|מקומות|יחידות|חבילות))';
+ const PER='(?:\\s*(לפנות בוקר|בבוקר|אחר הצהריים|אחרי הצהריים|אחה"צ|בצהריים|בערב|בלילה))?';
+ const HALF='(?:\\s*(וחצי|ורבע|ועשרה|ועשרים))?',ADD={'וחצי':30,'ורבע':15,'ועשרה':10,'ועשרים':20};
+ const HW={'באחת עשרה':11,'בשתים עשרה':12,'בשתיים עשרה':12,'בשתיים':2,'בשלוש':3,'בארבע':4,'בחמש':5,'בשש':6,'בשבע':7,'בשמונה':8,'בתשע':9,'בעשר':10,'באחת':1};
+ return (raw,now,base)=>{
+  const today=keyOf(now);let t=' '+raw.replace(/[–—־]/g,'-').replace(/[״“”]/g,'"').replace(/\s+/g,' ').trim()+' ';
+  let day=null,rep=null,time=null,end=null,m;
+  const cut=(i,len)=>{t=t.slice(0,i)+' '+t.slice(i+len)};
+  // ימים קבועים
+  if(m=t.match(new RegExp(B+'(?:ב)?כל (?:יום )?'+WD+E))){rep=[wd(m[1])];cut(m.index,m[0].length)}
+  else if(m=t.match(new RegExp(B+'(?:ב)?כל יום'+E))){rep=[0,1,2,3,4,5,6];cut(m.index,m[0].length)}
+  // תאריך: הראשון במשפט קובע. "של מחר" הוא תיאור, לא יום
+  const C=[],find=(p,f)=>{for(const x of t.matchAll(new RegExp(B+p+E,'g'))){const before=t.slice(0,x.index).trim().split(' ').pop();if(before==='של')continue;if(x[0][0]==='ל'&&t.slice(0,x.index).trim())continue;const d=f(x);if(d)C.push({i:x.index,len:x[0].length,d,keep:before==='עד'})}};
+  const ymd=(d,mo,y)=>{if(d<1||d>31||mo<1||mo>12)return null;let Y=y?(y<100?2000+y:y):now.getFullYear(),k=Y+'-'+pad(mo)+'-'+pad(d);if(keyOf(toDate(k))!==k)return null;if(!y&&k<today)k=(Y+1)+k.slice(4);return k};
+  if(!rep){
+   find('(?:(?:ב|ל)-? ?)?(\\d{1,2})[./](\\d{1,2})(?:[./](\\d{4}|\\d{2}))?'+UNIT,x=>ymd(+x[1],+x[2],x[3]&&+x[3]));
+   find('(?:(?:ב|ל)-? ?)?(\\d{1,2}) (?:ב|ל)?('+MONTHS.join('|')+')',x=>ymd(+x[1],MONTHS.indexOf(x[2])+1));
+   const exact=C.length;
+   find('(?:ל)?מחרתיים',()=>addDays(today,2));find('(?:ל)?מחר',()=>addDays(today,1));find('(?:להיום|היום|הערב|הלילה)',()=>today);
+   find('(?:ב?עוד) (יומיים|(?:(\\d{1,3})|'+Object.keys(NUM).join('|')+') ימים)',x=>addDays(today,x[2]?+x[2]:NUM[x[1].split(' ')[0]]));
+   find('(?:ב?עוד) יום',()=>addDays(today,1));find('(?:ב?עוד) שבועיים',()=>addDays(today,14));find('(?:ב?עוד) (\\d) שבועות',x=>addDays(today,7*x[1]));find('(?:ב?עוד) (?:שבוע|שבוע ימים)',()=>addDays(today,7));
+   find('(?:ב?עוד) חודש',()=>{const d=toDate(today),D=d.getDate();d.setMonth(d.getMonth()+1);if(d.getDate()!==D)d.setDate(0);return keyOf(d)});
+   const next=(w,nx)=>{const c=wday(today);return addDays(today,nx?7-c+w:((w-c+7)%7||7))};
+   find('(בשבוע הבא,? )?(?:ב|ל)?יום '+WD+'( הבאה?| בשבוע הבא)?',x=>next(wd(x[2]),x[1]||x[3]));
+   find('(בשבוע הבא,? )?ב('+DAYS.join('|')+')( הבאה?| בשבוע הבא)?',x=>next(wd(x[2]),x[1]||x[3]));
+   const lead=t.match(new RegExp('^ ('+DAYS.join('|')+')'+E));if(lead)C.push({i:1,len:lead[1].length,d:next(wd(lead[1]))});
+   find('בשבוע הבא',()=>addDays(today,7));
+   if(C.length){const sure=C.slice(0,exact);const best=(sure.length?sure:C).sort((a,b)=>a.i-b.i||b.len-a.len)[0];day=best.d;
+    if(!best.keep){cut(best.i,best.len);if(sure.length&&(m=t.match(new RegExp(B+'ב?יום '+WD+E))))cut(m.index,m[0].length)}}
+  }
+  // שעה
+  const hr=(h,mi,per,zero)=>{h=+h;mi=+mi||0;if(h>23||mi>59)return null;
+   if(per){if(/ערב/.test(per)&&h<12)h+=12;else if(/לילה/.test(per)){if(h===12)h=0;else if(h>=7&&h<12)h+=12}else if(/הצהריים|אחה/.test(per)&&h<12)h+=12;else if(per==='בצהריים'&&h<7)h+=12}
+   else if(!zero&&h>=1&&h<=8)h+=12;
+   else if(h<12&&(day||base||today)===today&&!rep&&h*60+mi<now.getHours()*60+now.getMinutes()&&!zero)h+=12;
+   return pad(h)+':'+pad(mi)};
+  const untilBefore=i=>/(?:^| )עד$/.test(t.slice(0,i).trimEnd());
+  const tryT=(p,f)=>{if(time)return;for(const x of t.matchAll(new RegExp(p,'g'))){if(untilBefore(x.index))continue;const r=f(x);if(r){time=r;cut(x.index,x[0].length);return}}};
+  const pm=(a,b)=>{if(!a||!b)return b;let h=+b.slice(0,2);if(b<=a&&h<12)h+=12;return pad(h)+b.slice(2)};
+  tryT(B+'(?:משעה |מ-? ?|בשעה |ב-? ?)?(\\d{1,2})(?::(\\d\\d))?\\s*(?:-|עד)\\s*(?:שעה )?(\\d{1,2})(?::(\\d\\d))?'+PER+E+UNIT,x=>{if(!x[2]&&!x[4]&&!/^(מ|ב)/.test(x[0]))return null;const a=hr(x[1],x[2],x[5],x[1][0]==='0'),b=hr(x[3],x[4],x[5],x[3][0]==='0');if(!a||!b)return null;end=pm(a,b);return a});
+  tryT(B+'(?:בשעה |בסביבות |ב-? ?)?(\\d{1,2})[:.](\\d\\d)'+PER+E+UNIT,x=>hr(x[1],x[2],x[3],x[1][0]==='0'));
+  tryT(B+'(?:בשעה |בסביבות |ב-? ?)(\\d{1,2})'+HALF+PER+E+UNIT,x=>hr(x[1],ADD[x[2]],x[3]));
+  tryT(B+'(\\d{1,2}) (וחצי|ורבע)'+PER+E+UNIT,x=>hr(x[1],ADD[x[2]],x[3]));
+  tryT(B+'(\\d{1,2}) (בבוקר|בצהריים|אחה"צ|אחר הצהריים|בערב|בלילה)'+E,x=>hr(x[1],0,x[2]));
+  tryT(B+'('+Object.keys(HW).join('|')+')'+HALF+PER+E+UNIT,x=>x[1]==='באחת'&&!x[2]&&!x[3]?null:hr(HW[x[1]],ADD[x[2]],x[3]));
+  let text=t.replace(/^\s*(?:(?:תזכירי|תזכיר|תזכרי|תזכר|להזכיר) (?:לי|אותי)|תזכורת)(?![֐-׿])/,' ').replace(/\s+([,.!?])/g,'$1').replace(/\s+/g,' ').replace(/^[\s,.\-:]+|[\s,\-:]+$/g,'');
+  if(!text)text=raw.trim();
+  let place='day';
+  if(rep)day=null;
+  else if(!day){
+   if(base)day=base;
+   else if(time)day=time>pad(now.getHours())+':'+pad(now.getMinutes())?today:addDays(today,1);
+   else if(/(^| )דחוף/.test(text))day=today;
+   else place=/^(לחפש|רעיון|לזכור(?! ל))/.test(text)?'mem':'task';
+  }
+  return{text,place,day,time,end,rep};
+ }})();
+</script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const K='petek-1';let S={items:[],draft:''};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const put=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){say('לא הצלחתי לשמור בטלפון הזה')}};
+let tab='today',past=false,E=null,W=null,msgT,pop=null; // E: שורה בעריכה. W: יום או רשימה שכותבים בהם עכשיו
+const now=()=>new Date(),T=()=>keyOf(now());let shown=T();
+// סדר קבוע: לפי שעה, ומה שבלי שעה לפי סדר הכתיבה. סימון לא מזיז כלום
+const order=(a,b)=>(a.time?0:1)-(b.time?0:1)||(a.time||'').localeCompare(b.time||'')||a.n-b.n;
+const on=k=>S.items.filter(i=>i.rep?i.rep.includes(wday(k))&&k>=i.from:i.day===k).sort(order);
+const list=p=>S.items.filter(i=>i.place===p&&!i.rep&&!i.day).sort((a,b)=>a.n-b.n);
+// מה שלא נעשה בימים שעברו מחכה בשקט. אם סומן היום, הוא נשאר במקום עד סוף היום
+const waiting=()=>S.items.filter(i=>!i.rep&&i.day&&i.day<T()&&(!i.done[i.day]||i.done[i.day]===T())).sort((a,b)=>a.day.localeCompare(b.day)||order(a,b));
+const long=k=>'יום '+DAYS[wday(k)]+', '+toDate(k).getDate()+' ב'+MONTHS[toDate(k).getMonth()];
+const nice=k=>k===T()?'היום':k===addDays(T(),1)?'מחר':wday(k)===6?'שבת':'יום '+DAYS[wday(k)];
+const num=k=>toDate(k).getDate()+'.'+(toDate(k).getMonth()+1);
+const V='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 11l4 4 8-9"/></svg>';
+const repText=r=>r.length===7?'כל יום':'כל '+(r[0]===6?'שבת':'יום '+DAYS[r[0]]);
+const hours=i=>i.time?i.time+(i.end?'–'+i.end:''):'';
+function row(i,k){
+ if(E&&E.id===i.id&&E.k===k)return editor(i);
+ const d=!!i.done[k];
+ return `<li class="it${d?' done':''}${pop===i.id+k?' pop':''}"><button class="ck" data-a="ck" data-i="${i.id}" data-k="${k}" role="checkbox" aria-checked="${d}" aria-label="${esc(i.text)}"><i>${V}</i></button><button class="tx" data-a="ed" data-i="${i.id}" data-k="${k}">${i.time?`<b dir="ltr">${hours(i)}</b>`:''}<span>${esc(i.text)}</span>${i.rep?` <small>${repText(i.rep)}</small>`:''}</button></li>`}
+function editor(i){
+ const ks=[...Array(60).keys()].map(n=>addDays(T(),n));if(i.day&&!ks.includes(i.day))ks.unshift(i.day);
+ const at=i.day||i.place,o=(v,t)=>`<option value="${v}"${v===at?' selected':''}>${t}</option>`;
+ return `<li class="ed"><input class="w" id="etext" value="${esc(i.text)}" aria-label="הטקסט" enterkeyhint="done" autocomplete="off"><div>${i.rep?`<span>${repText(i.rep)}</span>`:`<select id="eday" aria-label="לאן שייך">${ks.map(k=>o(k,nice(k)+' '+num(k))).join('')}${o('task','משימות')}${o('mem','לזכור ולחפש')}</select>`}<input type="time" id="etime" value="${i.time||''}" aria-label="שעה"></div><div><button data-a="rm">למחוק</button><button class="ok" data-a="ok">סיימתי</button></div></li>`}
+const writer=w=>W===w?`<li class="ed"><input class="w" id="wtext" placeholder="לכתוב כאן" aria-label="לכתוב כאן" enterkeyhint="done" autocomplete="off"></li>`:'';
+const ul=(L,f,w)=>L.length||W===w&&w?`<ul>${L.map(f).join('')}${w?writer(w):''}</ul>`:'';
+const pad_=(w,c,head,L,f)=>`<section class="pad day c${c}" data-w="${w}"><h2>${head}</h2>${ul(L,f,w)}</section>`;
+function view(){
+ const t=T();
+ if(tab==='today'){const L=on(t),M=on(addDays(t,1)),P=waiting(),n=list('task').filter(i=>!i.done.x).length;
+  return `<section class="c${wday(t)}"><h2>היום</h2>${ul(L,i=>row(i,t))||'<p class="none">עוד לא כתבת כלום להיום.</p>'}</section>${P.length?`<section class="c${wday(t)}"><h2>מחכה מימים קודמים</h2>${ul(P,i=>row(i,i.day))}</section>`:''}${M.length?`<section class="c${(wday(t)+1)%7}"><h2>מחר</h2>${ul(M,i=>row(i,addDays(t,1)))}</section>`:''}${n?`<section><button class="lnk" data-t="any">${n===1?'ועוד דבר אחד בלי תאריך':'ועוד '+n+' דברים בלי תאריך'}</button></section>`:''}`}
+ if(tab==='days'){const ks=[...Array(14).keys()].map(n=>addDays(t,n)),far=[...new Set(S.items.filter(i=>i.day>ks[13]).map(i=>i.day))].sort(),old=past?[...new Set(S.items.filter(i=>i.day&&i.day<t).map(i=>i.day))].sort():[];
+  return `<h1>הימים</h1><p class="tip">נוגעים ביום כדי לכתוב בו.</p>${S.items.some(i=>i.day&&i.day<t)?`<button class="lnk" data-a="past">${past?'להסתיר ימים שעברו':'ימים שעברו'}</button>`:''}${[...old,...ks,...far].map(k=>pad_(k,wday(k),`${nice(k)} <small>${k===t||k===addDays(t,1)?(wday(k)===6?'שבת':DAYS[wday(k)])+' ':''}${num(k)}</small>`,on(k),i=>row(i,k))).join('')}`}
+ const any=S.items.some(i=>!i.rep&&!i.day&&i.done.x);
+ return `<h1>בלי תאריך</h1><p class="tip">נוגעים בפתק כדי לכתוב בו.</p>${pad_('task',1,'משימות',list('task'),i=>row(i,'x'))}${pad_('mem',2,'לזכור ולחפש',list('mem'),i=>row(i,'x'))}${any?'<button class="lnk" style="margin-top:14px" data-a="sweep">למחוק את מה שסימנתי</button>':''}`}
+function draw(){
+ shown=T();const c='c'+wday(shown);document.body.className=c;$('#date').textContent=long(shown).replace('יום שבת','שבת');$('#home').hidden=tab!=='today';$('#view').innerHTML=view();
+ document.querySelectorAll('nav button').forEach(b=>b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ const f=$('#wtext')||$('#etext');if(f&&f!==document.activeElement){f.focus();f.setSelectionRange(f.value.length,f.value.length)}}
+function say(m,act,label){clearTimeout(msgT);$('#msg').hidden=false;$('#msg').innerHTML=`<span>${esc(m)}</span>${act?`<button>${label}</button>`:''}`;if(act)$('#msg button').onclick=()=>{$('#msg').hidden=true;act()};msgT=setTimeout(()=>$('#msg').hidden=true,act?7000:4000)}
+const where=i=>i.rep?repText(i.rep):i.day?nice(i.day)+(i.day>addDays(T(),1)?' '+num(i.day):''):i.place==='mem'?'לזכור ולחפש':'משימות';
+function add(raw,base){
+ const made=raw.split('\n').map(s=>s.replace(/^[\s\-•*]+/,'').trim()).filter(Boolean).map(s=>{
+  const p=base==='task'||base==='mem'?PARSE(s,now()):PARSE(s,now(),base);if((base==='task'||base==='mem')&&!p.day&&!p.rep)p.place=base;
+  S.n=(S.n||0)+1;const i={id:'i'+S.n,n:S.n,text:p.text,place:p.place,day:p.day,time:p.time,end:p.end,rep:p.rep,from:T(),done:{}};S.items.push(i);return i});
+ if(!made.length)return;put();const i=made[0];
+ say(made.length>1?'נשמרו '+made.length+' דברים':'נשמר: '+where(i)+(i.time?', '+i.time:''),made.length>1?null:()=>open_(i),'לתקן');}
+function open_(i){tab=i.day||i.rep?(on(T()).includes(i)?'today':'days'):'any';const k=i.rep?[0,1,2,3,4,5,6].map(n=>addDays(T(),n)).find(k=>on(k).includes(i)):i.day||'x';W=null;E={id:i.id,k};draw();$('#etext')?.scrollIntoView({block:'center'})}
+function close_(){ // שומר מה שפתוח לעריכה או לכתיבה
+ if(E){const i=S.items.find(x=>x.id===E.id);if(i&&$('#etext')){const was=E.k,d=i.done[was];i.text=$('#etext').value.trim()||i.text;const t=$('#etime').value;if(t!==(i.time||'')){i.time=t||null;i.end=null}
+  const s=$('#eday');if(s){const v=/^\d/.test(s.value)||!i.time?s.value:T(),dated=/^\d/.test(v),k=dated?v:'x';i.day=dated?v:null;i.place=dated?'day':v;if(k!==was){i.done={};if(d)i.done[k]=d}}put()}E=null}
+ if(W){const v=$('#wtext')?.value.trim(),b=W;W=null;if(v)add(v,b)}}
+function remove(L){const was=JSON.stringify(S.items);S.items=S.items.filter(i=>!L.includes(i));put();draw();say('נמחק',()=>{S.items=JSON.parse(was);put();draw()},'להחזיר')}
+const hush=()=>{clearTimeout(msgT);$('#msg').hidden=true};
+const ACT={ck(b){const i=S.items.find(x=>x.id===b.dataset.i),k=b.dataset.k;if(i.done[k])delete i.done[k];else{i.done[k]=T();pop=i.id+k}put();draw();pop=null;document.querySelector(`[data-a=ck][data-i="${i.id}"][data-k="${k}"]`)?.focus({preventScroll:true})},
+ ed(b){hush();E={id:b.dataset.i,k:b.dataset.k};draw()},ok(){close_();draw()},rm(){const i=S.items.find(x=>x.id===E.id);E=null;remove([i])},past(){past=!past;draw()},sweep(){remove(S.items.filter(i=>!i.rep&&!i.day&&i.done.x))}};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button'),box=e.target.closest('.ed');
+ if(e.target.closest('#msg,#big')){if(e.target.closest('#big')&&(E||W)){close_();draw()}return}
+ if(b?.dataset.t){hush();close_();tab=b.dataset.t;draw();scrollTo(0,0);return}
+ if(box&&!b)return;
+ const d=b?.dataset;if(d?.a){if(d.a!=='rm')close_();ACT[d.a](b);return}
+ const w=e.target.closest('[data-w]')?.dataset.w,had=E||W;close_();if(w&&!had)W=w;if(w||had)draw()});
+document.addEventListener('keydown',e=>{if(e.isComposing||e.key!=='Enter')return;if(e.target.id==='etext'){e.preventDefault();close_();draw()}if(e.target.id==='wtext'){e.preventDefault();const w=W,v=e.target.value.trim();close_();if(v)W=w;draw()}});
+// הפתק הגדול
+const N=$('#note'),fit=()=>{N.style.height='auto';N.style.height=N.scrollHeight+'px';$('#big').classList.toggle('on',!!N.value.trim())};
+N.value=S.draft||'';N.oninput=()=>{S.draft=N.value;put();fit()};
+const keep=()=>{if(!N.value.trim())return;const v=N.value;N.value=S.draft='';fit();add(v);draw()};
+$('#big').onsubmit=e=>{e.preventDefault();keep()};N.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();keep()}};
+$('#big').onclick=e=>{if(e.target.id!=='save')N.focus()};
+const fresh=()=>{if(shown!==T()&&!E&&!W)draw()};setInterval(fresh,20000);document.addEventListener('visibilitychange',()=>{if(document.hidden){if(E||W){close_();draw()}}else fresh()});
+draw();fit();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+navigator.storage?.persist?.();
+</script>
+</body>
+</html>
