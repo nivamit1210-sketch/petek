@@ -33,6 +33,7 @@ textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
 #save{display:none;margin-inline-start:auto;min-height:44px;font-weight:600;padding:0 4px}
 #big.on #save{display:block}
 .all{display:block;width:100%;min-height:48px;margin-top:10px;text-align:start;font-weight:600;border-top:1px solid var(--line);padding-top:8px}
+.ask{margin:10px 0 2px}.grid button:disabled{opacity:.35}.set{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.set input{min-height:48px;font-size:22px}.set button{min-height:48px;padding:0 28px;border-radius:24px;background:#d3ddce;font-weight:600}
 .back{display:block;position:sticky;top:0;z-index:2;width:100%;text-align:start;background:var(--bg);padding-top:env(safe-area-inset-top)}.mon{display:flex;align-items:center;justify-content:space-between}.mon button{width:48px;height:48px;font-size:30px;line-height:1}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}.grid span{color:var(--soft);font-size:15px}.grid button{position:relative;min-height:44px;border-radius:50%;max-width:44px;width:100%;justify-self:center}
 .grid .has::after{content:'';position:absolute;bottom:5px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#7f9676}.grid .now{font-weight:600;box-shadow:inset 0 0 0 1.5px var(--d)}.grid .sel{background:#d3ddce;font-weight:600}
@@ -204,9 +205,9 @@ const month=(m,n)=>{const[a,b]=m.split('-').map(Number),d=new Date(a,b-1+n,1,12)
 function calendar(){
  const t=T(),[y,mo]=cal.m.split('-').map(Number),first=cal.m+'-01',len=new Date(y,mo,0).getDate();
  const cells=[...Array(wday(first)).fill(''),...[...Array(len).keys()].map(n=>cal.m+'-'+pad(n+1))];
- return `<button class="lnk back" data-a="home">חזרה לפתק</button><section class="pad"><div class="mon"><button data-a="mo" data-n="-1" aria-label="החודש הקודם">‹</button><h2>${MONTHS[mo-1]} ${y}</h2><button data-a="mo" data-n="1" aria-label="החודש הבא">›</button></div>
- <div class="grid" aria-hidden="true">${['א','ב','ג','ד','ה','ו','ש'].map(x=>`<span>${x}</span>`).join('')}</div><div class="grid">${cells.map(k=>k?`<button data-a="pick" data-k="${k}" class="${k===t?'now ':''}${k===cal.d?'sel ':''}${on(k).some(i=>i.rep?.length!==7)?'has':''}" aria-label="${long(k)}"${k===cal.d?' aria-current="date"':''}>${+k.slice(8)}</button>`:'<i></i>').join('')}</div></section>
- <section class="pad">${day(cal.d)}</section>${S.items.length?'<button class="lnk" data-a="copy">להעתיק הכול</button>':''}`}
+ return `<button class="lnk back" data-a="home">${cal.i?'ביטול':'חזרה לפתק'}</button>${cal.i?`<h2 class="ask">לאיזה יום לקבוע את ${esc(cal.text)}?</h2>`:''}<section class="pad"><div class="mon"><button data-a="mo" data-n="-1" aria-label="החודש הקודם">‹</button><h2>${MONTHS[mo-1]} ${y}</h2><button data-a="mo" data-n="1" aria-label="החודש הבא">›</button></div>
+ <div class="grid" aria-hidden="true">${['א','ב','ג','ד','ה','ו','ש'].map(x=>`<span>${x}</span>`).join('')}</div><div class="grid">${cells.map(k=>k?`<button data-a="pick" data-k="${k}"${cal.i&&k<t?' disabled':''} class="${k===t?'now ':''}${k===cal.d?'sel ':''}${on(k).some(i=>i.rep?.length!==7)?'has':''}" aria-label="${long(k)}"${k===cal.d?' aria-current="date"':''}>${+k.slice(8)}</button>`:'<i></i>').join('')}</div></section>
+ ${cal.i?(cal.d?`<section class="pad"><h2>${head(cal.d)}</h2><div inert>${ul(on(cal.d),i=>row(i,cal.d))}</div><div class="set"><input type="time" id="atime" value="${cal.t}" aria-label="שעה"><button data-a="book">לקבוע</button></div></section>`:''):`<section class="pad">${day(cal.d)}</section>`}${S.items.length&&!cal.i?'<button class="lnk" data-a="copy">להעתיק הכול</button>':''}`}
 function draw(){
  shown=T();$('#date').textContent=long(shown).replace('יום שבת','שבת');$('#home').hidden=WEB||!!cal;$('#web').hidden=!WEB;$('#found').hidden=!S.items.length&&!S.draft;if(WEB){$('#view').innerHTML=S.items.length?view():'';$('#view').inert=true;return}$('#view').innerHTML=view();
 
@@ -232,9 +233,12 @@ function bring(t){try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.fro
  N.value=S.draft=o.draft||'';fit();put();say(bad?'הטלפון לא שומר את מה שכותבים כאן.':n===1?'עבר דבר אחד':'עברו '+n+' דברים')}catch(e){say('ההעתקה לא עברה שלמה. כדאי לנסות שוב.')}}
 const ACT={ck(b){const i=S.items.find(x=>x.id===b.dataset.i),k=b.dataset.k;if(i.done[k])delete i.done[k];else{i.done[k]=T();pop=i.id+k}put();draw();pop=null;document.querySelector(`[data-a=ck][data-i="${i.id}"][data-k="${k}"]`)?.focus({preventScroll:true})},
  ed(b){hush();E={id:b.dataset.i,k:b.dataset.k};draw()},rm(){const i=S.items.find(x=>x.id===E.id);E=null;remove([i])},cal(){cal={m:T().slice(0,7),d:T()};draw();scrollTo(0,0)},home(){cal=null;draw();scrollTo(0,0)},mo(b){cal.m=month(cal.m,+b.dataset.n);draw()},pick(b){cal.d=b.dataset.k;draw()},
- // אותו שם ואותה שעה, שבוע קדימה. "לשנות" פותח את החדש לתאריך אחר
- again(b){const i=S.items.find(x=>x.id===b.dataset.i);let w=addDays(i.day,7);while(w<=T())w=addDays(w,7);S.n++;const hit=on(w).find(x=>x.time&&x.time===i.time),c={...i,id:'i'+S.n,n:S.n,day:w,text:i.text.replace(/\((\d{1,3})\)/,(m,n)=>'('+(+n+1)+')'),from:T(),done:{},src:undefined};S.items.push(c);put();draw();
-  say(bad?'הטלפון לא שומר את מה שכותבים כאן.':'נקבע: '+c.text+', '+where(c)+(c.time?', '+c.time:'')+(hit?'. באותה שעה: '+hit.text:''),bad?null:()=>open_(c),'לשנות')},sweep(){remove(S.items.filter(i=>!i.rep&&!i.day&&i.done.x))}};
+ // לקבוע שוב: בוחרים יום בלוח ושעה, ושום דבר לא נשמר לפני "לקבוע"
+ again(b){const i=S.items.find(x=>x.id===b.dataset.i);cal={m:T().slice(0,7),d:null,i,t:i.time||'',text:i.text.replace(/\((\d{1,3})\)/,(m,n)=>'('+(+n+1)+')')};draw();scrollTo(0,0)},
+ book(){const{i,d,text}=cal,t=$('#atime').value;if(!t&&i.time){$('#atime').focus();say('באיזו שעה?');return}
+  const mins=x=>x.slice(0,2)*60+ +x.slice(3),c={...i,id:'i'+(++S.n),n:S.n,text,day:d,time:t||null,end:null,from:T(),done:{},src:undefined};
+  if(i.end&&t){const z=(mins(t)+mins(i.end)-mins(i.time)+1440)%1440;c.end=pad(z/60|0)+':'+pad(z%60)}
+  S.items.push(c);put();cal={m:d.slice(0,7),d};draw();say(bad?'הטלפון לא שומר את מה שכותבים כאן.':'נקבע: '+text+', '+where(c)+(c.time?', '+c.time:''))},sweep(){remove(S.items.filter(i=>!i.rep&&!i.day&&i.done.x))}};
 document.addEventListener('click',e=>{
  const b=e.target.closest('button'),box=e.target.closest('.ed');
  if(e.target.closest('#msg,#big')){if(e.target.closest('#big')&&(E||W)){close_();draw()}return}
@@ -251,10 +255,11 @@ const keep=()=>{if(!N.value.trim())return;const v=N.value;if(v.trim().startsWith
 $('#big').onsubmit=e=>{e.preventDefault();keep()};N.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();keep()}};
 $('#big').onclick=e=>{if(e.target.id!=='save')N.focus()};
 // גרסה חדשה נטענת לבד כשחוזרים לפתק. בכל שינוי בקובץ מעלים את המספר
-const VER='8';let asked=0;
+const VER='9';let asked=0;
 async function renew(){if(Date.now()-asked<30000||E||W||document.activeElement===N)return;asked=Date.now();try{const t=await(await fetch('./?v='+asked,{cache:'no-store'})).text(),v=t.match(/const VER='(\d+)'/)?.[1];if(!v||+v<=+VER||E||W||document.activeElement===N||sessionStorage.getItem('renew')===v)return;sessionStorage.setItem('renew',v);put();if('caches'in window)for(const k of await caches.keys())if(k.startsWith('petek'))await caches.delete(k);location.replace('./?r='+v)}catch(e){}}
 setTimeout(renew,1500);
-const fresh=()=>{if(shown!==T()&&!E&&!W)draw()};setInterval(fresh,20000);addEventListener('pagehide',()=>{if(E||W)close_()});document.addEventListener('visibilitychange',()=>{if(document.hidden){if(E||W){close_();draw()}}else{fresh();renew()}});
+const fresh=()=>{if(shown!==T()&&!E&&!W)draw()};setInterval(fresh,20000);document.addEventListener('input',e=>{if(e.target.id==='atime')cal.t=e.target.value});
+addEventListener('pagehide',()=>{if(E||W)close_()});document.addEventListener('visibilitychange',()=>{if(document.hidden){if(E||W){close_();draw()}}else{fresh();renew()}});
 draw();fit();
 open2.then(db=>{if(!db)return;const q=db.transaction('s').objectStore('s').get(K);q.onsuccess=()=>{const o=q.result&&JSON.parse(q.result);if(o&&(o.at||0)>(S.at||0)){S=Object.assign({items:[],draft:''},o);if(!N.value)N.value=S.draft||'';try{localStorage.setItem(K,q.result)}catch(e){}if(!E&&!W)draw();fit()}else if(S.at)put()}});
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
